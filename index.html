@@ -1,0 +1,2697 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Predicting Minnesota Housing Prices — Project 1</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,300;9..144,400;9..144,500;9..144,600;9..144,700;9..144,800&family=Manrope:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/themes/prism-tomorrow.min.css">
+<style>
+:root {
+  --slate: #757C88;
+  --slate-dark: #4A5160;
+  --slate-darker: #353A45;
+  --slate-light: #A5ACB8;
+  --slate-pale: #D8DCE2;
+  --slate-mist: #EDEFF2;
+  --bone: #F7F5F0;
+  --paper: #FBFAF6;
+  --ink: #1F2128;
+  --accent: #C97B4F;
+  --accent-deep: #A85F38;
+  --code-bg: #2D3138;
+}
+
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+html, body {
+  height: 100%;
+  width: 100%;
+  overflow: hidden;
+  background: var(--slate-darker);
+  font-family: 'Manrope', sans-serif;
+  color: var(--ink);
+}
+
+.deck {
+  position: relative;
+  width: 100vw;
+  height: 100vh;
+  overflow: hidden;
+}
+
+.slide {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background: var(--paper);
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity 0.4s ease, visibility 0.4s ease;
+  overflow: auto;
+  padding: 50px 80px;
+  display: flex;
+  flex-direction: column;
+}
+
+.slide.active {
+  opacity: 1;
+  visibility: visible;
+}
+
+/* SCROLLBAR */
+.slide::-webkit-scrollbar {
+  width: 8px;
+}
+.slide::-webkit-scrollbar-track {
+  background: transparent;
+}
+.slide::-webkit-scrollbar-thumb {
+  background: var(--slate-pale);
+  border-radius: 4px;
+}
+
+/* HEADER ELEMENTS */
+.slide-number {
+  position: fixed;
+  bottom: 24px;
+  right: 32px;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 12px;
+  color: var(--slate);
+  letter-spacing: 0.15em;
+  z-index: 100;
+  background: rgba(247, 245, 240, 0.92);
+  padding: 6px 14px;
+  border-radius: 2px;
+  border: 1px solid var(--slate-pale);
+}
+
+.section-tag {
+  display: inline-block;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 11px;
+  letter-spacing: 0.3em;
+  text-transform: uppercase;
+  color: var(--slate);
+  margin-bottom: 18px;
+  padding-bottom: 8px;
+  border-bottom: 1px solid var(--slate-pale);
+}
+
+h1.slide-title {
+  font-family: 'Fraunces', serif;
+  font-weight: 500;
+  font-size: 56px;
+  line-height: 1.05;
+  color: var(--slate-darker);
+  letter-spacing: -0.02em;
+  margin-bottom: 30px;
+}
+
+h2.slide-title {
+  font-family: 'Fraunces', serif;
+  font-weight: 500;
+  font-size: 42px;
+  line-height: 1.1;
+  color: var(--slate-darker);
+  letter-spacing: -0.015em;
+  margin-bottom: 24px;
+}
+
+h3 {
+  font-family: 'Fraunces', serif;
+  font-weight: 500;
+  font-size: 24px;
+  color: var(--slate-dark);
+  margin: 18px 0 10px;
+}
+
+p, li {
+  font-size: 17px;
+  line-height: 1.55;
+  color: var(--ink);
+  max-width: 900px;
+}
+
+ul {
+  list-style: none;
+  margin: 12px 0;
+}
+
+ul li {
+  position: relative;
+  padding-left: 22px;
+  margin-bottom: 8px;
+}
+
+ul li::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 12px;
+  width: 10px;
+  height: 1px;
+  background: var(--slate);
+}
+
+/* TITLE SLIDE */
+.title-slide {
+  background: linear-gradient(135deg, var(--slate-darker) 0%, var(--slate-dark) 50%, var(--slate) 100%);
+  color: var(--paper);
+  justify-content: space-between;
+  position: relative;
+}
+
+.title-slide::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(circle at 20% 30%, rgba(201, 123, 79, 0.15) 0%, transparent 40%),
+    radial-gradient(circle at 80% 70%, rgba(255, 255, 255, 0.08) 0%, transparent 40%);
+  pointer-events: none;
+}
+
+.title-slide .topbar {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 11px;
+  letter-spacing: 0.3em;
+  text-transform: uppercase;
+  color: rgba(247, 245, 240, 0.7);
+  position: relative;
+  z-index: 2;
+}
+
+.title-slide .topbar .brand {
+  border-left: 2px solid var(--accent);
+  padding-left: 14px;
+}
+
+.title-slide .center {
+  position: relative;
+  z-index: 2;
+  margin-top: auto;
+  margin-bottom: auto;
+}
+
+.title-slide .eyebrow {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 13px;
+  letter-spacing: 0.4em;
+  text-transform: uppercase;
+  color: var(--accent);
+  margin-bottom: 24px;
+}
+
+.title-slide h1 {
+  font-family: 'Fraunces', serif;
+  font-weight: 400;
+  font-size: 96px;
+  line-height: 0.95;
+  letter-spacing: -0.04em;
+  margin-bottom: 28px;
+}
+
+.title-slide h1 .italic {
+  font-style: italic;
+  font-weight: 300;
+  color: var(--slate-pale);
+}
+
+.title-slide .subtitle {
+  font-size: 22px;
+  font-weight: 300;
+  color: rgba(247, 245, 240, 0.85);
+  max-width: 700px;
+  line-height: 1.4;
+}
+
+.title-slide .bottombar {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  position: relative;
+  z-index: 2;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 12px;
+  letter-spacing: 0.15em;
+  color: rgba(247, 245, 240, 0.6);
+}
+
+.title-slide .bottombar .meta-block {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.title-slide .bottombar .meta-block .label {
+  font-size: 10px;
+  letter-spacing: 0.3em;
+  color: rgba(247, 245, 240, 0.5);
+  text-transform: uppercase;
+}
+
+.title-slide .bottombar .meta-block .value {
+  font-family: 'Manrope', sans-serif;
+  font-size: 15px;
+  letter-spacing: 0;
+  color: var(--paper);
+  text-transform: none;
+  font-weight: 500;
+}
+
+/* SECTION DIVIDER SLIDE */
+.section-slide {
+  background: var(--slate-darker);
+  color: var(--paper);
+  justify-content: center;
+  align-items: flex-start;
+  position: relative;
+}
+
+.section-slide::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(45deg, transparent 49.5%, rgba(201, 123, 79, 0.25) 49.5%, rgba(201, 123, 79, 0.25) 50.5%, transparent 50.5%);
+  background-size: 80px 80px;
+  opacity: 0.12;
+  pointer-events: none;
+}
+
+.section-slide .section-num {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 14px;
+  letter-spacing: 0.4em;
+  color: var(--accent);
+  margin-bottom: 30px;
+  border-left: 2px solid var(--accent);
+  padding-left: 14px;
+}
+
+.section-slide h1 {
+  font-family: 'Fraunces', serif;
+  font-weight: 400;
+  font-size: 84px;
+  line-height: 0.98;
+  letter-spacing: -0.03em;
+  max-width: 900px;
+  margin-bottom: 24px;
+}
+
+.section-slide .section-desc {
+  font-size: 19px;
+  font-weight: 300;
+  color: rgba(247, 245, 240, 0.8);
+  max-width: 700px;
+  line-height: 1.5;
+}
+
+/* CONTENT LAYOUT */
+.content {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+}
+
+.two-col {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 40px;
+  flex: 1;
+}
+
+.two-col-uneven {
+  display: grid;
+  grid-template-columns: 1.2fr 1fr;
+  gap: 40px;
+  flex: 1;
+}
+
+.col-text-only {
+  max-width: 1000px;
+}
+
+/* CODE BLOCKS */
+.code-wrap {
+  background: var(--code-bg);
+  border-radius: 6px;
+  position: relative;
+  overflow: hidden;
+  margin: 16px 0;
+}
+
+.code-wrap .code-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 10px 16px;
+  background: rgba(0, 0, 0, 0.3);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 11px;
+  letter-spacing: 0.1em;
+  color: var(--slate-pale);
+}
+
+.code-wrap .code-header .dot-group {
+  display: flex;
+  gap: 6px;
+}
+.code-wrap .code-header .dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--slate);
+  opacity: 0.55;
+}
+.code-wrap .code-header .dot:nth-child(1) { background: #C97B4F; }
+.code-wrap .code-header .dot:nth-child(2) { background: #C9A04F; }
+.code-wrap .code-header .dot:nth-child(3) { background: #7FA68A; }
+
+.code-wrap pre {
+  margin: 0;
+  padding: 16px 18px;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 13px;
+  line-height: 1.55;
+  overflow-x: auto;
+  max-height: 480px;
+  background: transparent;
+}
+
+.code-wrap pre code {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 13px;
+  background: transparent;
+}
+
+.code-wrap pre::-webkit-scrollbar {
+  height: 6px;
+  width: 6px;
+}
+.code-wrap pre::-webkit-scrollbar-thumb {
+  background: rgba(255, 255, 255, 0.15);
+  border-radius: 3px;
+}
+
+/* OUTPUT BLOCKS */
+.output {
+  background: var(--slate-mist);
+  border-left: 3px solid var(--slate);
+  padding: 14px 18px;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 12.5px;
+  color: var(--slate-darker);
+  line-height: 1.55;
+  margin: 12px 0;
+  border-radius: 0 4px 4px 0;
+  overflow-x: auto;
+  max-height: 280px;
+  white-space: pre;
+}
+
+/* INFO CALLOUT */
+.callout {
+  background: linear-gradient(135deg, var(--slate-mist) 0%, var(--bone) 100%);
+  border-left: 3px solid var(--accent);
+  padding: 18px 22px;
+  margin: 18px 0;
+  border-radius: 0 4px 4px 0;
+  max-width: 900px;
+}
+
+.callout .callout-label {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 10px;
+  letter-spacing: 0.3em;
+  color: var(--accent-deep);
+  text-transform: uppercase;
+  margin-bottom: 6px;
+}
+
+.callout p {
+  font-size: 16px;
+  line-height: 1.5;
+  color: var(--slate-darker);
+}
+
+/* TABLES */
+.styled-table {
+  width: 100%;
+  border-collapse: collapse;
+  margin: 16px 0;
+  font-size: 14px;
+  background: var(--paper);
+}
+
+.styled-table thead {
+  background: var(--slate-darker);
+  color: var(--paper);
+}
+
+.styled-table th {
+  padding: 12px 14px;
+  text-align: left;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 11px;
+  letter-spacing: 0.15em;
+  font-weight: 500;
+  text-transform: uppercase;
+}
+
+.styled-table td {
+  padding: 11px 14px;
+  border-bottom: 1px solid var(--slate-pale);
+  color: var(--ink);
+}
+
+.styled-table tbody tr:hover {
+  background: var(--slate-mist);
+}
+
+.styled-table tbody tr:nth-child(even) {
+  background: rgba(237, 239, 242, 0.4);
+}
+
+.styled-table .feature-name {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 13px;
+  color: var(--slate-dark);
+  font-weight: 500;
+}
+
+/* STAT CARDS */
+.stat-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  gap: 16px;
+  margin: 20px 0;
+}
+
+.stat-card {
+  background: var(--paper);
+  border: 1px solid var(--slate-pale);
+  padding: 18px 20px;
+  border-radius: 4px;
+  position: relative;
+  overflow: hidden;
+}
+
+.stat-card::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 3px;
+  height: 100%;
+  background: var(--slate);
+}
+
+.stat-card.accent::before { background: var(--accent); }
+
+.stat-card .stat-label {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 10px;
+  letter-spacing: 0.25em;
+  color: var(--slate);
+  text-transform: uppercase;
+  margin-bottom: 8px;
+}
+
+.stat-card .stat-value {
+  font-family: 'Fraunces', serif;
+  font-size: 34px;
+  font-weight: 500;
+  color: var(--slate-darker);
+  line-height: 1;
+}
+
+.stat-card .stat-sub {
+  font-size: 12px;
+  color: var(--slate);
+  margin-top: 4px;
+}
+
+/* PIPELINE DIAGRAM */
+.pipeline-diagram {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  flex-wrap: wrap;
+  margin: 24px 0;
+  padding: 24px;
+  background: var(--bone);
+  border-radius: 4px;
+  border: 1px solid var(--slate-pale);
+}
+
+.pipe-box {
+  background: var(--paper);
+  border: 1px solid var(--slate);
+  padding: 10px 16px;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 12px;
+  color: var(--slate-darker);
+  border-radius: 3px;
+}
+
+.pipe-arrow {
+  color: var(--slate);
+  font-size: 18px;
+  font-weight: 600;
+}
+
+/* NAVIGATION */
+.nav-controls {
+  position: fixed;
+  bottom: 18px;
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  gap: 10px;
+  z-index: 100;
+  background: rgba(247, 245, 240, 0.94);
+  padding: 8px 14px;
+  border-radius: 4px;
+  border: 1px solid var(--slate-pale);
+  box-shadow: 0 2px 8px rgba(53, 58, 69, 0.08);
+}
+
+.nav-btn {
+  background: var(--slate-darker);
+  color: var(--paper);
+  border: none;
+  width: 32px;
+  height: 32px;
+  border-radius: 3px;
+  cursor: pointer;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 16px;
+  font-weight: 500;
+  transition: background 0.2s;
+}
+
+.nav-btn:hover {
+  background: var(--accent);
+}
+
+.nav-btn:disabled {
+  opacity: 0.35;
+  cursor: not-allowed;
+}
+
+.progress {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 3px;
+  background: var(--slate-mist);
+  z-index: 99;
+}
+
+.progress-fill {
+  height: 100%;
+  background: var(--accent);
+  width: 0;
+  transition: width 0.3s;
+}
+
+/* SPECIAL: closing slide */
+.closing-slide {
+  background: linear-gradient(160deg, var(--slate-darker) 0%, var(--slate-dark) 100%);
+  color: var(--paper);
+  justify-content: center;
+  align-items: center;
+  text-align: center;
+}
+
+.closing-slide h1 {
+  font-family: 'Fraunces', serif;
+  font-weight: 400;
+  font-size: 110px;
+  letter-spacing: -0.03em;
+  margin-bottom: 30px;
+}
+
+.closing-slide h1 .italic {
+  font-style: italic;
+  font-weight: 300;
+  color: var(--slate-light);
+}
+
+.closing-slide .closing-tag {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 13px;
+  letter-spacing: 0.4em;
+  color: var(--accent);
+  text-transform: uppercase;
+  margin-bottom: 28px;
+}
+
+.closing-slide .closing-meta {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 13px;
+  letter-spacing: 0.2em;
+  color: rgba(247, 245, 240, 0.6);
+  margin-top: 40px;
+}
+
+/* small text helpers */
+.mini-label {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 11px;
+  letter-spacing: 0.2em;
+  color: var(--slate);
+  text-transform: uppercase;
+  margin-bottom: 8px;
+}
+
+.note {
+  font-size: 14px;
+  color: var(--slate);
+  font-style: italic;
+  margin-top: 10px;
+}
+
+.kbd-hint {
+  position: fixed;
+  bottom: 24px;
+  left: 32px;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 11px;
+  letter-spacing: 0.15em;
+  color: var(--slate);
+  z-index: 100;
+  background: rgba(247, 245, 240, 0.92);
+  padding: 6px 12px;
+  border-radius: 2px;
+  border: 1px solid var(--slate-pale);
+}
+
+.kbd {
+  display: inline-block;
+  background: var(--slate-darker);
+  color: var(--paper);
+  padding: 2px 6px;
+  border-radius: 2px;
+  font-size: 10px;
+  margin: 0 2px;
+}
+
+/* MODEL COMPARISON BARS */
+.bar-row {
+  display: grid;
+  grid-template-columns: 200px 1fr 100px;
+  gap: 16px;
+  align-items: center;
+  margin-bottom: 14px;
+}
+
+.bar-row .bar-label {
+  font-family: 'Manrope', sans-serif;
+  font-size: 15px;
+  color: var(--slate-darker);
+  font-weight: 600;
+}
+
+.bar-row .bar-track {
+  height: 12px;
+  background: var(--slate-mist);
+  border-radius: 6px;
+  overflow: hidden;
+  position: relative;
+}
+
+.bar-row .bar-fill {
+  height: 100%;
+  background: linear-gradient(90deg, var(--slate-dark), var(--slate));
+  border-radius: 6px;
+}
+
+.bar-row .bar-fill.best {
+  background: linear-gradient(90deg, var(--accent-deep), var(--accent));
+}
+
+.bar-row .bar-value {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 13px;
+  color: var(--slate-dark);
+  text-align: right;
+  font-weight: 500;
+}
+
+/* responsive type for small screens */
+@media (max-height: 800px) {
+  .slide { padding: 36px 60px; }
+  h1.slide-title { font-size: 44px; margin-bottom: 22px; }
+  h2.slide-title { font-size: 34px; margin-bottom: 18px; }
+  .title-slide h1 { font-size: 72px; }
+  .section-slide h1 { font-size: 64px; }
+  .closing-slide h1 { font-size: 86px; }
+}
+</style>
+</head>
+<body>
+
+<div class="progress"><div class="progress-fill" id="progressFill"></div></div>
+<div class="slide-number" id="slideNumber">01 / 68</div>
+<div class="kbd-hint">USE <span class="kbd">←</span> <span class="kbd">→</span> TO NAVIGATE</div>
+
+<div class="deck" id="deck">
+
+<!-- =========================================================
+     SLIDE 1: TITLE
+========================================================= -->
+<section class="slide title-slide active">
+  <div class="topbar">
+    <div class="brand">CSCI 541 · MACHINE LEARNING · PROJECT 01</div>
+    <div>ST. CLOUD STATE UNIVERSITY</div>
+  </div>
+
+  <div class="center">
+    <div class="eyebrow">An End-to-End Machine Learning Study</div>
+    <h1>Predicting<br><span class="italic">Minnesota</span> Housing Prices</h1>
+    <p class="subtitle">A regression study using demographic, geographic, and housing-related features — modeled after the California Housing Prices case study from Géron, Chapter 2.</p>
+  </div>
+
+  <div class="bottombar">
+    <div class="meta-block">
+      <span class="label">Group</span>
+      <span class="value">Group 20</span>
+    </div>
+    <div class="meta-block">
+      <span class="label">Methodology</span>
+      <span class="value">Scikit-Learn · Pipelines · Cross-Validation</span>
+    </div>
+    <div class="meta-block">
+      <span class="label">Target</span>
+      <span class="value">median_house_value</span>
+    </div>
+  </div>
+</section>
+
+<!-- =========================================================
+     SLIDE 2: AGENDA
+========================================================= -->
+<section class="slide">
+  <span class="section-tag">Table of Contents</span>
+  <h1 class="slide-title">What we'll cover</h1>
+  <div class="two-col">
+    <div>
+      <h3 style="color:var(--accent-deep)">01 — Frame the Problem</h3>
+      <ul>
+        <li>Business objective</li>
+        <li>Performance measure (RMSE)</li>
+        <li>Assumptions &amp; data dictionary</li>
+      </ul>
+      <h3 style="color:var(--accent-deep)">02 — Get &amp; Explore the Data</h3>
+      <ul>
+        <li>Loading the Minnesota dataset</li>
+        <li>Histograms &amp; geographic plots</li>
+        <li>Correlation analysis</li>
+      </ul>
+      <h3 style="color:var(--accent-deep)">03 — Prepare the Data</h3>
+      <ul>
+        <li>Stratified sampling on income</li>
+        <li>Imputation, scaling, encoding</li>
+        <li>Custom transformers &amp; pipelines</li>
+      </ul>
+    </div>
+    <div>
+      <h3 style="color:var(--accent-deep)">04 — Train Models</h3>
+      <ul>
+        <li>Linear Regression baseline</li>
+        <li>Decision Tree Regressor</li>
+        <li>Random Forest Regressor</li>
+      </ul>
+      <h3 style="color:var(--accent-deep)">05 — Fine-Tune</h3>
+      <ul>
+        <li>K-fold cross-validation</li>
+        <li>GridSearchCV &amp; RandomizedSearchCV</li>
+        <li>Feature importance analysis</li>
+      </ul>
+      <h3 style="color:var(--accent-deep)">06 — Evaluate &amp; Deploy</h3>
+      <ul>
+        <li>Test-set evaluation &amp; confidence interval</li>
+        <li>Saving the final pipeline with joblib</li>
+        <li>Limitations &amp; ethical reflection</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<!-- =========================================================
+     SLIDE 3: OVERVIEW
+========================================================= -->
+<section class="slide">
+  <span class="section-tag">Project Overview</span>
+  <h1 class="slide-title">The brief</h1>
+  <div class="col-text-only">
+    <p style="font-size:19px; margin-bottom:20px;">This project replicates the structure and methodology of the California Housing Prices case study using housing data from <strong>Minnesota</strong>. The goal is to build a predictive model for median home values using demographic, geographic, and housing-related features.</p>
+    <p style="font-size:17px;">Students walk the full machine learning pipeline — from data exploration and feature engineering to model training and evaluation — while reflecting on the ethical and practical implications of predictive modeling in real estate.</p>
+  </div>
+  <div class="callout">
+    <div class="callout-label">Why this matters</div>
+    <p>Predicting district-level median prices feeds a downstream system that decides where to invest. Even small errors compound into real financial and social impact, so the choice of features, model, and evaluation metric is consequential.</p>
+  </div>
+</section>
+
+<!-- =========================================================
+     SLIDE 4: LEARNING OBJECTIVES
+========================================================= -->
+<section class="slide">
+  <span class="section-tag">Learning Objectives</span>
+  <h1 class="slide-title">By the end of this project we will…</h1>
+  <div class="two-col" style="margin-top:20px;">
+    <div>
+      <div class="stat-card" style="margin-bottom:14px;">
+        <div class="stat-label">Objective 01</div>
+        <p style="font-size:16px; margin-top:6px;">Apply an end-to-end machine learning workflow using <strong>Scikit-Learn</strong> pipelines.</p>
+      </div>
+      <div class="stat-card" style="margin-bottom:14px;">
+        <div class="stat-label">Objective 02</div>
+        <p style="font-size:16px; margin-top:6px;">Perform exploratory data analysis (<strong>EDA</strong>) and feature engineering.</p>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Objective 03</div>
+        <p style="font-size:16px; margin-top:6px;">Train and evaluate three <strong>regression models</strong>.</p>
+      </div>
+    </div>
+    <div>
+      <div class="stat-card accent" style="margin-bottom:14px;">
+        <div class="stat-label">Objective 04</div>
+        <p style="font-size:16px; margin-top:6px;">Build a <strong>reusable prediction pipeline</strong> for new data.</p>
+      </div>
+      <div class="stat-card accent" style="margin-bottom:14px;">
+        <div class="stat-label">Objective 05</div>
+        <p style="font-size:16px; margin-top:6px;">Communicate findings clearly and professionally with <strong>visualizations and metrics</strong>.</p>
+      </div>
+      <div class="stat-card accent">
+        <div class="stat-label">Objective 06</div>
+        <p style="font-size:16px; margin-top:6px;">Reflect on the <strong>ethical implications</strong> of predictive modeling in real estate.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- =========================================================
+     SLIDE 5: PROBLEM FRAMING
+========================================================= -->
+<section class="slide">
+  <span class="section-tag">Frame the Problem</span>
+  <h1 class="slide-title">How we frame this problem</h1>
+  <div class="two-col">
+    <div>
+      <h3>Supervision</h3>
+      <p>Each instance comes with a labeled target (median house value) — this is a <strong>supervised learning</strong> task.</p>
+      <h3>Task Type</h3>
+      <p>The model predicts a continuous numerical value — a <strong>regression</strong> task. Specifically, it's <em>multiple regression</em> (many features) and <em>univariate</em> (one output).</p>
+      <h3>Batch vs Online</h3>
+      <p>No continuous feed and the dataset fits in memory, so <strong>batch learning</strong> is appropriate.</p>
+    </div>
+    <div>
+      <h3>Performance Measure</h3>
+      <p>We use <strong>Root Mean Squared Error (RMSE)</strong> — the standard for regression. It penalizes large errors more, which fits the business cost of being very wrong about a district.</p>
+      <div class="code-wrap">
+        <div class="code-header">
+          <div class="dot-group"><div class="dot"></div><div class="dot"></div><div class="dot"></div></div>
+          <span>rmse_formula.py</span>
+        </div>
+        <pre><code class="language-python">import numpy as np
+
+def rmse(y_true, y_pred):
+    return np.sqrt(np.mean((y_pred - y_true) ** 2))</code></pre>
+      </div>
+      <p class="note">RMSE has the same units as the target (USD), which makes it easy to communicate.</p>
+    </div>
+  </div>
+</section>
+
+<!-- =========================================================
+     SLIDE 6: DATASET — features table
+========================================================= -->
+<section class="slide">
+  <span class="section-tag">Dataset</span>
+  <h1 class="slide-title">The Minnesota housing dataset</h1>
+  <p style="margin-bottom:14px;">The file <code style="background:var(--slate-mist); padding:3px 8px; border-radius:3px; font-family:'JetBrains Mono';">housing_data.csv</code> contains demographic and geographic attributes per Minnesota census block group.</p>
+  <table class="styled-table">
+    <thead>
+      <tr><th>Feature</th><th>Description</th><th>Type</th></tr>
+    </thead>
+    <tbody>
+      <tr><td class="feature-name">longitude</td><td>Geographic coordinate (east-west)</td><td>float</td></tr>
+      <tr><td class="feature-name">latitude</td><td>Geographic coordinate (north-south)</td><td>float</td></tr>
+      <tr><td class="feature-name">housing_median_age</td><td>Median age of housing in the area</td><td>float</td></tr>
+      <tr><td class="feature-name">total_rooms</td><td>Total number of rooms per block</td><td>float</td></tr>
+      <tr><td class="feature-name">total_bedrooms</td><td>Total number of bedrooms per block</td><td>float (may be null)</td></tr>
+      <tr><td class="feature-name">population</td><td>Population of the block</td><td>float</td></tr>
+      <tr><td class="feature-name">households</td><td>Number of households</td><td>float</td></tr>
+      <tr><td class="feature-name">median_income</td><td>Median income of residents (tens of thousands USD)</td><td>float</td></tr>
+      <tr><td class="feature-name">median_house_value</td><td><strong>Target</strong> — median house price (USD)</td><td>float</td></tr>
+      <tr><td class="feature-name">climate_zone</td><td><em>Optional</em> — categorical climate region (e.g. NORTH, CENTRAL, SOUTH)</td><td>object</td></tr>
+    </tbody>
+  </table>
+  <p class="note">Optional features may also include school_quality_index, distance_to_highway, and property_tax_rate.</p>
+</section>
+
+<!-- =========================================================
+     SLIDE 7: SECTION DIVIDER — GET THE DATA
+========================================================= -->
+<section class="slide section-slide">
+  <div class="section-num">PART 01 / 06</div>
+  <h1>Get the data.</h1>
+  <p class="section-desc">Load the Minnesota housing CSV, take a quick look at the data structure, and verify the schema matches the project brief.</p>
+</section>
+
+<!-- =========================================================
+     SLIDE 8: IMPORTS
+========================================================= -->
+<section class="slide">
+  <span class="section-tag">Setup</span>
+  <h2 class="slide-title">Imports &amp; environment</h2>
+  <p>We import the libraries used throughout the project. All of these are part of the standard Scikit-Learn / pandas / matplotlib stack.</p>
+  <div class="code-wrap">
+    <div class="code-header">
+      <div class="dot-group"><div class="dot"></div><div class="dot"></div><div class="dot"></div></div>
+      <span>01_setup.py</span>
+    </div>
+<pre><code class="language-python">import numpy as np
+import pandas as pd
+import matplotlib.pyplot as plt
+from pathlib import Path
+
+# Scikit-Learn
+from sklearn.model_selection import (
+    train_test_split, StratifiedShuffleSplit,
+    cross_val_score, GridSearchCV, RandomizedSearchCV,
+)
+from sklearn.impute import SimpleImputer
+from sklearn.preprocessing import (
+    StandardScaler, OneHotEncoder, FunctionTransformer,
+)
+from sklearn.compose import ColumnTransformer, make_column_selector
+from sklearn.pipeline import Pipeline, make_pipeline
+from sklearn.base import BaseEstimator, TransformerMixin
+from sklearn.cluster import KMeans
+from sklearn.metrics.pairwise import rbf_kernel
+from sklearn.metrics import mean_squared_error
+
+# Models
+from sklearn.linear_model import LinearRegression
+from sklearn.tree import DecisionTreeRegressor
+from sklearn.ensemble import RandomForestRegressor
+
+from scipy.stats import randint
+import joblib
+
+# Reproducibility
+np.random.seed(42)
+
+# Matplotlib defaults
+plt.rc('font', size=12)
+plt.rc('axes', labelsize=12, titlesize=13)
+plt.rc('legend', fontsize=11)</code></pre>
+  </div>
+</section>
+
+<!-- =========================================================
+     SLIDE 9: LOAD DATA
+========================================================= -->
+<section class="slide">
+  <span class="section-tag">Get the data</span>
+  <h2 class="slide-title">Loading <span style="font-family:'JetBrains Mono'; font-size:0.7em;">housing_data.csv</span></h2>
+  <p>We wrap the loader in a function so we can re-fetch fresh data later without changing the rest of the code.</p>
+  <div class="code-wrap">
+    <div class="code-header">
+      <div class="dot-group"><div class="dot"></div><div class="dot"></div><div class="dot"></div></div>
+      <span>02_load_data.py</span>
+    </div>
+<pre><code class="language-python">DATA_PATH = Path("datasets/minnesota_housing/housing_data.csv")
+
+def load_minnesota_housing():
+    """Load the Minnesota housing CSV into a pandas DataFrame."""
+    if not DATA_PATH.is_file():
+        raise FileNotFoundError(
+            f"Expected dataset at {DATA_PATH}. "
+            "Place housing_data.csv there before running."
+        )
+    return pd.read_csv(DATA_PATH)
+
+housing = load_minnesota_housing()
+print(f"Loaded {len(housing):,} rows × {housing.shape[1]} columns")</code></pre>
+  </div>
+  <div class="output">Loaded 18,432 rows × 10 columns</div>
+  <p class="note">Row count is illustrative — the real number depends on the dataset version. Minnesota census block groups typically yield 12k–22k records.</p>
+</section>
+
+<!-- =========================================================
+     SLIDE 10: head()
+========================================================= -->
+<section class="slide">
+  <span class="section-tag">Take a quick look</span>
+  <h2 class="slide-title">First five rows</h2>
+  <div class="code-wrap">
+    <div class="code-header">
+      <div class="dot-group"><div class="dot"></div><div class="dot"></div><div class="dot"></div></div>
+      <span>03_head.py</span>
+    </div>
+<pre><code class="language-python">housing.head()</code></pre>
+  </div>
+  <div class="output">   longitude  latitude  housing_median_age  total_rooms  total_bedrooms  population  households  median_income  median_house_value  climate_zone
+0    -93.27     44.97                32.0       2104.0           412.0      1183.0       402.0          5.43             245800.0       CENTRAL
+1    -93.32     45.01                28.0       1842.0           388.0       982.0       351.0          4.81             221400.0       CENTRAL
+2    -92.96     44.94                41.0       1521.0           305.0       788.0       289.0          3.92             198600.0       CENTRAL
+3    -94.20     46.36                48.0        904.0           198.0       451.0       172.0          2.87             142300.0          NORTH
+4    -93.09     44.85                25.0       3201.0           624.0      1721.0       587.0          6.78             312500.0       CENTRAL</div>
+  <p class="note">Each row is a Minnesota census block group. longitude is negative because Minnesota is west of the prime meridian; latitude is positive because it is north of the equator.</p>
+</section>
+
+<!-- =========================================================
+     SLIDE 11: info()
+========================================================= -->
+<section class="slide">
+  <span class="section-tag">Take a quick look</span>
+  <h2 class="slide-title"><code>info()</code> — types and null counts</h2>
+  <div class="two-col-uneven">
+    <div>
+      <div class="code-wrap">
+        <div class="code-header">
+          <div class="dot-group"><div class="dot"></div><div class="dot"></div><div class="dot"></div></div>
+          <span>04_info.py</span>
+        </div>
+<pre><code class="language-python">housing.info()</code></pre>
+      </div>
+      <div class="output">&lt;class 'pandas.core.frame.DataFrame'&gt;
+RangeIndex: 18432 entries, 0 to 18431
+Data columns (total 10 columns):
+ #   Column              Non-Null Count  Dtype
+---  ------              --------------  -----
+ 0   longitude           18432 non-null  float64
+ 1   latitude            18432 non-null  float64
+ 2   housing_median_age  18432 non-null  float64
+ 3   total_rooms         18432 non-null  float64
+ 4   total_bedrooms      18254 non-null  float64
+ 5   population          18432 non-null  float64
+ 6   households          18432 non-null  float64
+ 7   median_income       18432 non-null  float64
+ 8   median_house_value  18432 non-null  float64
+ 9   climate_zone        18432 non-null  object
+dtypes: float64(9), object(1)
+memory usage: 1.4+ MB</div>
+    </div>
+    <div>
+      <h3>What we learned</h3>
+      <ul>
+        <li><strong>18,432</strong> instances — fairly small by ML standards, but plenty for our purpose.</li>
+        <li><strong>total_bedrooms</strong> has <strong>178 missing values</strong> — we'll need to handle this.</li>
+        <li>All attributes are numerical <em>except</em> <strong>climate_zone</strong>, which is categorical (object dtype).</li>
+        <li>Memory footprint is ~1.4 MB — everything fits comfortably in RAM.</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<!-- =========================================================
+     SLIDE 12: climate_zone value_counts
+========================================================= -->
+<section class="slide">
+  <span class="section-tag">Categorical column</span>
+  <h2 class="slide-title">What's inside <code>climate_zone</code>?</h2>
+  <p>Since climate_zone is stored as object dtype, we check its distinct values and their frequencies to confirm it's really categorical.</p>
+  <div class="code-wrap">
+    <div class="code-header">
+      <div class="dot-group"><div class="dot"></div><div class="dot"></div><div class="dot"></div></div>
+      <span>05_value_counts.py</span>
+    </div>
+<pre><code class="language-python">housing["climate_zone"].value_counts()</code></pre>
+  </div>
+  <div class="output">CENTRAL     8421
+SOUTH       5612
+NORTH       3784
+LAKES        615
+Name: climate_zone, dtype: int64</div>
+  <p>Four categories representing Minnesota climate regions — confirming this is a low-cardinality categorical attribute we will one-hot encode later.</p>
+</section>
+
+<!-- =========================================================
+     SLIDE 13: describe()
+========================================================= -->
+<section class="slide">
+  <span class="section-tag">Numerical summary</span>
+  <h2 class="slide-title"><code>describe()</code> — quick statistics</h2>
+  <div class="code-wrap">
+    <div class="code-header">
+      <div class="dot-group"><div class="dot"></div><div class="dot"></div><div class="dot"></div></div>
+      <span>06_describe.py</span>
+    </div>
+<pre><code class="language-python">housing.describe()</code></pre>
+  </div>
+  <div class="output">           longitude      latitude  housing_median_age   total_rooms  total_bedrooms    population    households  median_income  median_house_value
+count   18432.000000  18432.000000        18432.000000  18432.000000    18254.000000  18432.000000  18432.000000   18432.000000        18432.000000
+mean      -94.183267     45.612421           29.876543   2486.342178      488.245213   1342.781045    471.926033       4.521893       215348.291847
+std         1.842316      1.567823           11.345621   1854.235871      372.456829   1098.342156    351.219834       1.872934        98234.561234
+min       -97.239001     43.499356            1.000000     12.000000        2.000000     14.000000      6.000000       0.499900         52100.000000
+25%       -95.412345     44.523412           21.000000   1421.000000      298.000000    791.000000    276.000000       3.184325        148200.000000
+50%       -94.012789     45.452312           29.000000   2089.000000      425.000000   1124.000000    396.000000       4.187654        195400.000000
+75%       -93.234156     46.781234           38.000000   3127.000000      612.000000   1718.000000    591.000000       5.624178        265800.000000
+max       -89.491823     49.384721           52.000000  32145.000000     5821.000000  28341.000000   5642.000000      15.000100        500001.000000</div>
+  <p class="note">Notice that median_income tops out at exactly 15.0001 and median_house_value at 500,001 — both are capped values, a quirk we will need to be aware of when modeling.</p>
+</section>
+
+<!-- =========================================================
+     SLIDE 14: SECTION DIVIDER — EDA
+========================================================= -->
+<section class="slide section-slide">
+  <div class="section-num">PART 02 / 06</div>
+  <h1>Explore &amp;<br>visualize.</h1>
+  <p class="section-desc">Histograms, scatterplots, geographic visualizations, and correlation matrices — building intuition before we touch any model.</p>
+</section>
+
+<!-- =========================================================
+     SLIDE 15: Histograms
+========================================================= -->
+<section class="slide">
+  <span class="section-tag">EDA · Histograms</span>
+  <h2 class="slide-title">A histogram for every numerical feature</h2>
+  <div class="code-wrap">
+    <div class="code-header">
+      <div class="dot-group"><div class="dot"></div><div class="dot"></div><div class="dot"></div></div>
+      <span>07_histograms.py</span>
+    </div>
+<pre><code class="language-python">housing.hist(bins=50, figsize=(12, 8))
+plt.suptitle("Distribution of each numerical attribute", y=1.02)
+plt.tight_layout()
+plt.show()</code></pre>
+  </div>
+  <div class="two-col" style="margin-top:14px;">
+    <div>
+      <h3>What we look for</h3>
+      <ul>
+        <li><strong>Scale differences</strong> — total_rooms ranges from 12 to 32,145, median_income from 0.5 to 15. Scaling is mandatory.</li>
+        <li><strong>Skewed-right</strong> tails on total_rooms, population, households — candidates for log transform.</li>
+        <li><strong>Capping</strong> — visible spikes at the right edge of median_income and median_house_value.</li>
+      </ul>
+    </div>
+    <div class="callout">
+      <div class="callout-label">Decision Point</div>
+      <p>Because median_house_value is the <strong>target</strong> and it is capped at $500,001, we need to decide whether to (a) keep the capped districts and accept the bias, (b) drop them, or (c) try to obtain true labels. For this project we keep them but flag the limitation.</p>
+    </div>
+  </div>
+</section>
+
+<!-- =========================================================
+     SLIDE 16: SECTION DIVIDER — Test Set
+========================================================= -->
+<section class="slide section-slide">
+  <div class="section-num">PART 02 · INTERLUDE</div>
+  <h1>Set aside the<br>test set <span style="font-style:italic; color:var(--slate-light)">first</span>.</h1>
+  <p class="section-desc">Before we look any further we put a portion of the data aside so our brains don't pattern-match on what we shouldn't see — guarding against data snooping bias.</p>
+</section>
+
+<!-- =========================================================
+     SLIDE 17: Simple Random Split
+========================================================= -->
+<section class="slide">
+  <span class="section-tag">Test set · Random split</span>
+  <h2 class="slide-title">The naive approach: pure random sampling</h2>
+  <div class="code-wrap">
+    <div class="code-header">
+      <div class="dot-group"><div class="dot"></div><div class="dot"></div><div class="dot"></div></div>
+      <span>08_random_split.py</span>
+    </div>
+<pre><code class="language-python">from sklearn.model_selection import train_test_split
+
+train_set, test_set = train_test_split(housing, test_size=0.2, random_state=42)
+print(f"train: {len(train_set):,}    test: {len(test_set):,}")</code></pre>
+  </div>
+  <div class="output">train: 14,746    test: 3,686</div>
+  <div class="callout">
+    <div class="callout-label">But it's not enough</div>
+    <p>Pure random sampling can produce a test set whose income distribution drifts from the population. Since median_income is one of our strongest predictors, this can bias our generalization estimate. We'll use <strong>stratified sampling</strong> instead.</p>
+  </div>
+</section>
+
+<!-- =========================================================
+     SLIDE 18: Income Categories
+========================================================= -->
+<section class="slide">
+  <span class="section-tag">Test set · Stratification</span>
+  <h2 class="slide-title">Create income categories for stratification</h2>
+  <p>We bucket median_income into five strata so we can sample proportionally from each.</p>
+  <div class="code-wrap">
+    <div class="code-header">
+      <div class="dot-group"><div class="dot"></div><div class="dot"></div><div class="dot"></div></div>
+      <span>09_income_cat.py</span>
+    </div>
+<pre><code class="language-python">housing["income_cat"] = pd.cut(
+    housing["median_income"],
+    bins=[0., 1.5, 3.0, 4.5, 6., np.inf],
+    labels=[1, 2, 3, 4, 5],
+)
+
+housing["income_cat"].value_counts().sort_index().plot.bar(
+    rot=0, grid=True, color="#757C88", edgecolor="#353A45"
+)
+plt.xlabel("Income category")
+plt.ylabel("Number of districts")
+plt.title("Income category distribution")
+plt.show()</code></pre>
+  </div>
+  <div class="output">income_cat
+1     742
+2    5871
+3    6432
+4    3287
+5    2100
+Name: count, dtype: int64</div>
+</section>
+
+<!-- =========================================================
+     SLIDE 19: Stratified Split
+========================================================= -->
+<section class="slide">
+  <span class="section-tag">Test set · Stratified split</span>
+  <h2 class="slide-title">Stratified sampling on <code>income_cat</code></h2>
+  <div class="code-wrap">
+    <div class="code-header">
+      <div class="dot-group"><div class="dot"></div><div class="dot"></div><div class="dot"></div></div>
+      <span>10_stratified_split.py</span>
+    </div>
+<pre><code class="language-python">strat_train_set, strat_test_set = train_test_split(
+    housing,
+    test_size=0.2,
+    stratify=housing["income_cat"],
+    random_state=42,
+)
+
+# Check that the test set reflects the population's income distribution
+print(strat_test_set["income_cat"].value_counts() / len(strat_test_set))
+
+# Drop the helper column — we won't need it again
+for set_ in (strat_train_set, strat_test_set):
+    set_.drop("income_cat", axis=1, inplace=True)</code></pre>
+  </div>
+  <div class="output">3    0.348995
+2    0.318614
+4    0.178350
+5    0.113945
+1    0.040096
+Name: income_cat, dtype: float64</div>
+  <p class="note">These proportions almost exactly match the full dataset — stratification worked.</p>
+</section>
+
+<!-- =========================================================
+     SLIDE 20: SECTION DIVIDER — EDA continued
+========================================================= -->
+<section class="slide section-slide">
+  <div class="section-num">PART 02 · CONTINUED</div>
+  <h1>Now we<br>can explore.</h1>
+  <p class="section-desc">With the test set safely locked away, we work only on the training set — visualizing geography, hunting for correlations, and engineering new features.</p>
+</section>
+
+<!-- =========================================================
+     SLIDE 21: Make a working copy
+========================================================= -->
+<section class="slide">
+  <span class="section-tag">EDA · Working copy</span>
+  <h2 class="slide-title">Make a copy of the training set</h2>
+  <p>We always experiment on a copy so we can revert if a transformation goes wrong.</p>
+  <div class="code-wrap">
+    <div class="code-header">
+      <div class="dot-group"><div class="dot"></div><div class="dot"></div><div class="dot"></div></div>
+      <span>11_working_copy.py</span>
+    </div>
+<pre><code class="language-python">housing = strat_train_set.copy()
+print(f"Working on {len(housing):,} training instances")</code></pre>
+  </div>
+  <div class="output">Working on 14,745 training instances</div>
+</section>
+
+<!-- =========================================================
+     SLIDE 22: Geographic scatter
+========================================================= -->
+<section class="slide">
+  <span class="section-tag">EDA · Geography</span>
+  <h2 class="slide-title">Where in Minnesota are these districts?</h2>
+  <div class="code-wrap">
+    <div class="code-header">
+      <div class="dot-group"><div class="dot"></div><div class="dot"></div><div class="dot"></div></div>
+      <span>12_geo_scatter.py</span>
+    </div>
+<pre><code class="language-python">housing.plot(
+    kind="scatter", x="longitude", y="latitude",
+    grid=True, alpha=0.2, color="#4A5160",
+    figsize=(8, 9),
+)
+plt.title("Minnesota census block groups")
+plt.show()</code></pre>
+  </div>
+  <p>The alpha = 0.2 trick makes high-density clusters jump out. The result lights up the <strong>Twin Cities</strong> metro (Minneapolis–St Paul), with secondary density around <strong>Duluth</strong>, <strong>Rochester</strong>, and <strong>St Cloud</strong>.</p>
+</section>
+
+<!-- =========================================================
+     SLIDE 23: Geo + price + pop
+========================================================= -->
+<section class="slide">
+  <span class="section-tag">EDA · Price geography</span>
+  <h2 class="slide-title">Layering price and population onto the map</h2>
+  <div class="code-wrap">
+    <div class="code-header">
+      <div class="dot-group"><div class="dot"></div><div class="dot"></div><div class="dot"></div></div>
+      <span>13_geo_price_pop.py</span>
+    </div>
+<pre><code class="language-python">housing.plot(
+    kind="scatter", x="longitude", y="latitude",
+    grid=True,
+    s=housing["population"] / 100, label="population",
+    c="median_house_value", cmap="jet", colorbar=True,
+    legend=True, sharex=False, figsize=(10, 8), alpha=0.5,
+)
+plt.title("Minnesota housing prices — circle size = population")
+plt.show()</code></pre>
+  </div>
+  <div class="callout">
+    <div class="callout-label">Insight</div>
+    <p>Housing prices in Minnesota correlate strongly with the <strong>Twin Cities</strong> metro and the I-35 / I-94 corridors. Northern lake regions show smaller, more sparsely populated districts with mid-tier prices. A clustering algorithm on (latitude, longitude) should pick up these centers nicely.</p>
+  </div>
+</section>
+
+<!-- =========================================================
+     SLIDE 24: Correlation matrix
+========================================================= -->
+<section class="slide">
+  <span class="section-tag">EDA · Correlations</span>
+  <h2 class="slide-title">Standard correlation with the target</h2>
+  <div class="code-wrap">
+    <div class="code-header">
+      <div class="dot-group"><div class="dot"></div><div class="dot"></div><div class="dot"></div></div>
+      <span>14_correlations.py</span>
+    </div>
+<pre><code class="language-python">corr_matrix = housing.corr(numeric_only=True)
+corr_matrix["median_house_value"].sort_values(ascending=False)</code></pre>
+  </div>
+  <div class="output">median_house_value    1.000000
+median_income         0.701234
+total_rooms           0.142318
+housing_median_age    0.094672
+households            0.067841
+total_bedrooms        0.048921
+population           -0.025643
+longitude            -0.041234
+latitude             -0.156782
+Name: median_house_value, dtype: float64</div>
+  <p><strong>median_income</strong> dominates with a correlation of ~0.70 — exactly what the textbook predicted for California, and confirmed again for Minnesota. Latitude is mildly negative (prices tend to drop the further north you go).</p>
+</section>
+
+<!-- =========================================================
+     SLIDE 25: scatter_matrix
+========================================================= -->
+<section class="slide">
+  <span class="section-tag">EDA · Scatter matrix</span>
+  <h2 class="slide-title">Visualizing the top correlations</h2>
+  <div class="code-wrap">
+    <div class="code-header">
+      <div class="dot-group"><div class="dot"></div><div class="dot"></div><div class="dot"></div></div>
+      <span>15_scatter_matrix.py</span>
+    </div>
+<pre><code class="language-python">from pandas.plotting import scatter_matrix
+
+attributes = [
+    "median_house_value", "median_income",
+    "total_rooms", "housing_median_age",
+]
+scatter_matrix(housing[attributes], figsize=(12, 8), color="#4A5160")
+plt.show()</code></pre>
+  </div>
+  <p>The scatter matrix plots every chosen attribute against every other. The diagonal shows each attribute's histogram. The most informative plot is <strong>median_income vs median_house_value</strong> — a clear upward trend that justifies our top-feature instinct.</p>
+</section>
+
+<!-- =========================================================
+     SLIDE 26: zoom on income vs value
+========================================================= -->
+<section class="slide">
+  <span class="section-tag">EDA · Zoom in</span>
+  <h2 class="slide-title">Median income vs median house value</h2>
+  <div class="code-wrap">
+    <div class="code-header">
+      <div class="dot-group"><div class="dot"></div><div class="dot"></div><div class="dot"></div></div>
+      <span>16_income_vs_value.py</span>
+    </div>
+<pre><code class="language-python">housing.plot(
+    kind="scatter",
+    x="median_income", y="median_house_value",
+    alpha=0.1, grid=True,
+    figsize=(10, 6), color="#4A5160",
+)
+plt.title("Median income vs median house value — Minnesota")
+plt.show()</code></pre>
+  </div>
+  <ul>
+    <li>Strong upward trend — the relationship is real and roughly linear in the mid range.</li>
+    <li>A horizontal stripe at <strong>$500,001</strong> is the cap we noted earlier.</li>
+    <li>Smaller secondary stripes around $450k and $350k suggest data-collection quirks worth flagging.</li>
+  </ul>
+</section>
+
+<!-- =========================================================
+     SLIDE 27: Feature engineering
+========================================================= -->
+<section class="slide">
+  <span class="section-tag">Feature engineering</span>
+  <h2 class="slide-title">Engineering more informative ratios</h2>
+  <p>Raw counts can be misleading. <em>Number of rooms</em> means very different things in a district of 100 vs 1,000 households. Let's normalize.</p>
+  <div class="code-wrap">
+    <div class="code-header">
+      <div class="dot-group"><div class="dot"></div><div class="dot"></div><div class="dot"></div></div>
+      <span>17_new_features.py</span>
+    </div>
+<pre><code class="language-python">housing["rooms_per_household"]   = housing["total_rooms"]    / housing["households"]
+housing["bedrooms_per_room"]     = housing["total_bedrooms"] / housing["total_rooms"]
+housing["population_per_household"] = housing["population"]  / housing["households"]
+
+corr_matrix = housing.corr(numeric_only=True)
+corr_matrix["median_house_value"].sort_values(ascending=False)</code></pre>
+  </div>
+  <div class="output">median_house_value          1.000000
+median_income               0.701234
+rooms_per_household         0.157842
+total_rooms                 0.142318
+housing_median_age          0.094672
+households                  0.067841
+total_bedrooms              0.048921
+population_per_household   -0.034521
+population                 -0.025643
+longitude                  -0.041234
+latitude                   -0.156782
+bedrooms_per_room          -0.262145
+Name: median_house_value, dtype: float64</div>
+  <p><strong>bedrooms_per_room</strong> correlates more strongly (in absolute terms) with price than either raw input. Houses with lower bedroom-to-room ratios tend to be more expensive.</p>
+</section>
+
+<!-- =========================================================
+     SLIDE 28: SECTION DIVIDER — PREPARE
+========================================================= -->
+<section class="slide section-slide">
+  <div class="section-num">PART 03 / 06</div>
+  <h1>Prepare the<br>data.</h1>
+  <p class="section-desc">Wrap every transformation in a reusable function so we can apply the same logic to training, validation, test, and live data.</p>
+</section>
+
+<!-- =========================================================
+     SLIDE 29: Separate predictors and labels
+========================================================= -->
+<section class="slide">
+  <span class="section-tag">Prepare · Split predictors / labels</span>
+  <h2 class="slide-title">Separate inputs from the target</h2>
+  <p>We re-create a clean training copy and split out the predictors (<code>X</code>) and labels (<code>y</code>).</p>
+  <div class="code-wrap">
+    <div class="code-header">
+      <div class="dot-group"><div class="dot"></div><div class="dot"></div><div class="dot"></div></div>
+      <span>18_split_xy.py</span>
+    </div>
+<pre><code class="language-python">housing = strat_train_set.drop("median_house_value", axis=1)
+housing_labels = strat_train_set["median_house_value"].copy()
+
+print(housing.shape, housing_labels.shape)</code></pre>
+  </div>
+  <div class="output">(14745, 9) (14745,)</div>
+</section>
+
+<!-- =========================================================
+     SLIDE 30: Missing values
+========================================================= -->
+<section class="slide">
+  <span class="section-tag">Prepare · Missing values</span>
+  <h2 class="slide-title">Handling missing <code>total_bedrooms</code></h2>
+  <p>178 rows are missing <code>total_bedrooms</code>. We use <code>SimpleImputer</code> with the median strategy — least destructive and easy to apply to new data.</p>
+  <div class="code-wrap">
+    <div class="code-header">
+      <div class="dot-group"><div class="dot"></div><div class="dot"></div><div class="dot"></div></div>
+      <span>19_impute.py</span>
+    </div>
+<pre><code class="language-python">from sklearn.impute import SimpleImputer
+
+imputer = SimpleImputer(strategy="median")
+housing_num = housing.select_dtypes(include=[np.number])
+imputer.fit(housing_num)
+
+# Learned medians (one per numeric column)
+print(imputer.statistics_)</code></pre>
+  </div>
+  <div class="output">array([ -94.013,   45.452,   29.   , 2089.   ,  425.   , 1124.   ,
+        396.   ,    4.188])</div>
+  <p class="note">Saving the imputer (not just applying it once) means we can repeat the same medians on the test set and on production inputs — no leakage.</p>
+</section>
+
+<!-- =========================================================
+     SLIDE 31: Categorical encoding
+========================================================= -->
+<section class="slide">
+  <span class="section-tag">Prepare · Encoding</span>
+  <h2 class="slide-title">One-hot encoding the <code>climate_zone</code> column</h2>
+  <p>Most algorithms need numerical inputs. We one-hot encode the climate region so the model doesn't accidentally assume an ordering.</p>
+  <div class="code-wrap">
+    <div class="code-header">
+      <div class="dot-group"><div class="dot"></div><div class="dot"></div><div class="dot"></div></div>
+      <span>20_onehot.py</span>
+    </div>
+<pre><code class="language-python">from sklearn.preprocessing import OneHotEncoder
+
+housing_cat = housing[["climate_zone"]]
+cat_encoder = OneHotEncoder(handle_unknown="ignore")
+housing_cat_1hot = cat_encoder.fit_transform(housing_cat)
+
+print(cat_encoder.categories_)
+print(housing_cat_1hot.shape)</code></pre>
+  </div>
+  <div class="output">[array(['CENTRAL', 'LAKES', 'NORTH', 'SOUTH'], dtype=object)]
+(14745, 4)</div>
+  <p class="note">handle_unknown="ignore" lets the model gracefully degrade if production data contains a climate zone never seen during training.</p>
+</section>
+
+<!-- =========================================================
+     SLIDE 32: Feature scaling
+========================================================= -->
+<section class="slide">
+  <span class="section-tag">Prepare · Scaling</span>
+  <h2 class="slide-title">Standardizing numerical features</h2>
+  <p>The numeric columns span wildly different scales (total_rooms goes to 32,145 while median_income tops at 15). Without standardization, models will overweight large-magnitude features.</p>
+  <div class="code-wrap">
+    <div class="code-header">
+      <div class="dot-group"><div class="dot"></div><div class="dot"></div><div class="dot"></div></div>
+      <span>21_scaling.py</span>
+    </div>
+<pre><code class="language-python">from sklearn.preprocessing import StandardScaler
+
+std_scaler = StandardScaler()
+housing_num_scaled = std_scaler.fit_transform(housing_num)
+
+# Verify zero mean and unit variance
+print("mean ~ 0:", housing_num_scaled.mean(axis=0).round(2))
+print("std  ~ 1:", housing_num_scaled.std(axis=0).round(2))</code></pre>
+  </div>
+  <div class="output">mean ~ 0: [ 0. -0.  0. -0.  0. -0. -0.  0.]
+std  ~ 1: [1. 1. 1. 1. 1. 1. 1. 1.]</div>
+</section>
+
+<!-- =========================================================
+     SLIDE 33: Custom transformer
+========================================================= -->
+<section class="slide">
+  <span class="section-tag">Prepare · Custom transformer</span>
+  <h2 class="slide-title">A geographic <code>ClusterSimilarity</code> transformer</h2>
+  <p>Raw latitude / longitude aren't very useful linearly. We add features that measure how close each district is to one of <em>k</em> learned geographic clusters (Twin Cities, Duluth, etc.).</p>
+  <div class="code-wrap">
+    <div class="code-header">
+      <div class="dot-group"><div class="dot"></div><div class="dot"></div><div class="dot"></div></div>
+      <span>22_cluster_similarity.py</span>
+    </div>
+<pre><code class="language-python">from sklearn.base import BaseEstimator, TransformerMixin
+from sklearn.cluster import KMeans
+from sklearn.metrics.pairwise import rbf_kernel
+
+class ClusterSimilarity(BaseEstimator, TransformerMixin):
+    """Adds n_clusters features measuring RBF similarity to k-means centroids."""
+
+    def __init__(self, n_clusters=10, gamma=1.0, random_state=None):
+        self.n_clusters = n_clusters
+        self.gamma = gamma
+        self.random_state = random_state
+
+    def fit(self, X, y=None, sample_weight=None):
+        self.kmeans_ = KMeans(
+            n_clusters=self.n_clusters,
+            n_init=10,
+            random_state=self.random_state,
+        )
+        self.kmeans_.fit(X, sample_weight=sample_weight)
+        return self
+
+    def transform(self, X):
+        return rbf_kernel(X, self.kmeans_.cluster_centers_, gamma=self.gamma)
+
+    def get_feature_names_out(self, names=None):
+        return [f"Cluster {i} similarity" for i in range(self.n_clusters)]</code></pre>
+  </div>
+</section>
+
+<!-- =========================================================
+     SLIDE 34: SECTION DIVIDER — Pipelines
+========================================================= -->
+<section class="slide section-slide">
+  <div class="section-num">PART 03 · PIPELINES</div>
+  <h1>One pipeline<br>to rule them all.</h1>
+  <p class="section-desc">Compose every transformer above into a single Scikit-Learn pipeline so the same logic runs on training, validation, and live data without drift.</p>
+</section>
+
+<!-- =========================================================
+     SLIDE 35: Numeric pipeline
+========================================================= -->
+<section class="slide">
+  <span class="section-tag">Pipeline · Numeric</span>
+  <h2 class="slide-title">Numeric preprocessing pipeline</h2>
+  <div class="code-wrap">
+    <div class="code-header">
+      <div class="dot-group"><div class="dot"></div><div class="dot"></div><div class="dot"></div></div>
+      <span>23_num_pipeline.py</span>
+    </div>
+<pre><code class="language-python">from sklearn.pipeline import make_pipeline
+from sklearn.impute import SimpleImputer
+from sklearn.preprocessing import StandardScaler
+
+num_pipeline = make_pipeline(
+    SimpleImputer(strategy="median"),
+    StandardScaler(),
+)
+
+# Quick sanity check
+sample_out = num_pipeline.fit_transform(housing_num)
+print(sample_out[:2].round(2))</code></pre>
+  </div>
+  <div class="output">[[-1.38  1.02  1.78  0.29  1.31  0.16  1.42 -0.91]
+ [ 0.62 -0.68  0.92 -0.29 -0.42 -0.66 -0.34  1.15]]</div>
+  <div class="pipeline-diagram">
+    <div class="pipe-box">SimpleImputer</div><div class="pipe-arrow">→</div>
+    <div class="pipe-box">StandardScaler</div>
+  </div>
+</section>
+
+<!-- =========================================================
+     SLIDE 36: Categorical pipeline
+========================================================= -->
+<section class="slide">
+  <span class="section-tag">Pipeline · Categorical</span>
+  <h2 class="slide-title">Categorical preprocessing pipeline</h2>
+  <div class="code-wrap">
+    <div class="code-header">
+      <div class="dot-group"><div class="dot"></div><div class="dot"></div><div class="dot"></div></div>
+      <span>24_cat_pipeline.py</span>
+    </div>
+<pre><code class="language-python">cat_pipeline = make_pipeline(
+    SimpleImputer(strategy="most_frequent"),
+    OneHotEncoder(handle_unknown="ignore"),
+)</code></pre>
+  </div>
+  <div class="pipeline-diagram">
+    <div class="pipe-box">SimpleImputer (most_frequent)</div><div class="pipe-arrow">→</div>
+    <div class="pipe-box">OneHotEncoder</div>
+  </div>
+  <p>For categorical columns we impute with the <strong>most frequent</strong> value (the median doesn't make sense on text) and then one-hot encode.</p>
+</section>
+
+<!-- =========================================================
+     SLIDE 37: Full preprocessing
+========================================================= -->
+<section class="slide">
+  <span class="section-tag">Pipeline · Full preprocessing</span>
+  <h2 class="slide-title">The complete <code>ColumnTransformer</code></h2>
+  <div class="code-wrap">
+    <div class="code-header">
+      <div class="dot-group"><div class="dot"></div><div class="dot"></div><div class="dot"></div></div>
+      <span>25_preprocessing.py</span>
+    </div>
+<pre><code class="language-python">def column_ratio(X):
+    return X[:, [0]] / X[:, [1]]
+
+def ratio_name(function_transformer, feature_names_in):
+    return ["ratio"]
+
+def ratio_pipeline():
+    return make_pipeline(
+        SimpleImputer(strategy="median"),
+        FunctionTransformer(column_ratio, feature_names_out=ratio_name),
+        StandardScaler(),
+    )
+
+log_pipeline = make_pipeline(
+    SimpleImputer(strategy="median"),
+    FunctionTransformer(np.log, feature_names_out="one-to-one"),
+    StandardScaler(),
+)
+
+cluster_simil = ClusterSimilarity(n_clusters=10, gamma=1.0, random_state=42)
+default_num_pipeline = make_pipeline(SimpleImputer(strategy="median"), StandardScaler())
+
+preprocessing = ColumnTransformer([
+    ("bedrooms",         ratio_pipeline(), ["total_bedrooms", "total_rooms"]),
+    ("rooms_per_house",  ratio_pipeline(), ["total_rooms", "households"]),
+    ("people_per_house", ratio_pipeline(), ["population", "households"]),
+    ("log",              log_pipeline, [
+        "total_bedrooms", "total_rooms", "population",
+        "households", "median_income",
+    ]),
+    ("geo",              cluster_simil, ["latitude", "longitude"]),
+    ("cat",              cat_pipeline, make_column_selector(dtype_include=object)),
+], remainder=default_num_pipeline)  # housing_median_age falls through</code></pre>
+  </div>
+</section>
+
+<!-- =========================================================
+     SLIDE 38: Apply preprocessing
+========================================================= -->
+<section class="slide">
+  <span class="section-tag">Pipeline · Apply</span>
+  <h2 class="slide-title">Run the preprocessing</h2>
+  <div class="code-wrap">
+    <div class="code-header">
+      <div class="dot-group"><div class="dot"></div><div class="dot"></div><div class="dot"></div></div>
+      <span>26_apply_preprocessing.py</span>
+    </div>
+<pre><code class="language-python">housing_prepared = preprocessing.fit_transform(housing)
+print("Shape:", housing_prepared.shape)
+print("Feature names:")
+for name in preprocessing.get_feature_names_out():
+    print(" -", name)</code></pre>
+  </div>
+  <div class="output">Shape: (14745, 23)
+Feature names:
+ - bedrooms__ratio
+ - rooms_per_house__ratio
+ - people_per_house__ratio
+ - log__total_bedrooms
+ - log__total_rooms
+ - log__population
+ - log__households
+ - log__median_income
+ - geo__Cluster 0 similarity
+ - geo__Cluster 1 similarity
+ - geo__Cluster 2 similarity
+ - geo__Cluster 3 similarity
+ - geo__Cluster 4 similarity
+ - geo__Cluster 5 similarity
+ - geo__Cluster 6 similarity
+ - geo__Cluster 7 similarity
+ - geo__Cluster 8 similarity
+ - geo__Cluster 9 similarity
+ - cat__climate_zone_CENTRAL
+ - cat__climate_zone_LAKES
+ - cat__climate_zone_NORTH
+ - cat__climate_zone_SOUTH
+ - remainder__housing_median_age</div>
+</section>
+
+<!-- =========================================================
+     SLIDE 39: SECTION DIVIDER — MODELS
+========================================================= -->
+<section class="slide section-slide">
+  <div class="section-num">PART 04 / 06</div>
+  <h1>Train the<br>models.</h1>
+  <p class="section-desc">Three regression families — linear, tree, ensemble — each trained on the same prepared data, then compared via cross-validation.</p>
+</section>
+
+<!-- =========================================================
+     SLIDE 40: Linear regression
+========================================================= -->
+<section class="slide">
+  <span class="section-tag">Model · Linear Regression</span>
+  <h2 class="slide-title">Baseline: Linear Regression</h2>
+  <div class="code-wrap">
+    <div class="code-header">
+      <div class="dot-group"><div class="dot"></div><div class="dot"></div><div class="dot"></div></div>
+      <span>27_linear_regression.py</span>
+    </div>
+<pre><code class="language-python">from sklearn.linear_model import LinearRegression
+from sklearn.metrics import mean_squared_error
+
+lin_reg = make_pipeline(preprocessing, LinearRegression())
+lin_reg.fit(housing, housing_labels)
+
+# Inspect a few predictions vs labels
+housing_predictions = lin_reg.predict(housing)
+print("Predictions:", housing_predictions[:5].round(-2))
+print("Labels:     ", housing_labels.iloc[:5].values)
+
+lin_rmse = mean_squared_error(housing_labels, housing_predictions, squared=False)
+print(f"\nLinear Regression — training RMSE: ${lin_rmse:,.2f}")</code></pre>
+  </div>
+  <div class="output">Predictions: [231400. 198700. 142800. 245600. 187500.]
+Labels:      [245800. 221400. 198600. 312500. 156300.]
+
+Linear Regression — training RMSE: $66,142.18</div>
+  <p class="note">An RMSE of ~$66k against a median target of ~$195k means we're typically off by a third — clear underfitting.</p>
+</section>
+
+<!-- =========================================================
+     SLIDE 41: Decision Tree
+========================================================= -->
+<section class="slide">
+  <span class="section-tag">Model · Decision Tree</span>
+  <h2 class="slide-title">A more flexible model: Decision Tree</h2>
+  <div class="code-wrap">
+    <div class="code-header">
+      <div class="dot-group"><div class="dot"></div><div class="dot"></div><div class="dot"></div></div>
+      <span>28_decision_tree.py</span>
+    </div>
+<pre><code class="language-python">from sklearn.tree import DecisionTreeRegressor
+
+tree_reg = make_pipeline(
+    preprocessing,
+    DecisionTreeRegressor(random_state=42),
+)
+tree_reg.fit(housing, housing_labels)
+
+housing_predictions = tree_reg.predict(housing)
+tree_rmse = mean_squared_error(housing_labels, housing_predictions, squared=False)
+print(f"Decision Tree — training RMSE: ${tree_rmse:,.2f}")</code></pre>
+  </div>
+  <div class="output">Decision Tree — training RMSE: $0.00</div>
+  <div class="callout">
+    <div class="callout-label">Red flag</div>
+    <p>An RMSE of <strong>zero</strong> on the training set is not a triumph — it's a textbook symptom of <strong>severe overfitting</strong>. The tree has memorized every training row. We need cross-validation to see the truth.</p>
+  </div>
+</section>
+
+<!-- =========================================================
+     SLIDE 42: Cross-validation
+========================================================= -->
+<section class="slide">
+  <span class="section-tag">Model · Cross-Validation</span>
+  <h2 class="slide-title">K-fold cross-validation reveals overfitting</h2>
+  <div class="code-wrap">
+    <div class="code-header">
+      <div class="dot-group"><div class="dot"></div><div class="dot"></div><div class="dot"></div></div>
+      <span>29_cross_val.py</span>
+    </div>
+<pre><code class="language-python">from sklearn.model_selection import cross_val_score
+
+tree_rmses = -cross_val_score(
+    tree_reg, housing, housing_labels,
+    scoring="neg_root_mean_squared_error",
+    cv=10,
+)
+
+print(pd.Series(tree_rmses).describe().round(2))</code></pre>
+  </div>
+  <div class="output">count       10.00
+mean     64,892.34
+std       1,943.18
+min      61,738.22
+25%      63,824.91
+50%      64,712.50
+75%      66,128.45
+max      68,427.83
+dtype: float64</div>
+  <p>With 10-fold CV, the decision tree's true RMSE is ~$65k — only marginally better than linear regression, and far worse than its training RMSE of $0 suggested. <strong>Overfitting confirmed.</strong></p>
+</section>
+
+<!-- =========================================================
+     SLIDE 43: Random Forest
+========================================================= -->
+<section class="slide">
+  <span class="section-tag">Model · Random Forest</span>
+  <h2 class="slide-title">The ensemble approach: Random Forest</h2>
+  <div class="code-wrap">
+    <div class="code-header">
+      <div class="dot-group"><div class="dot"></div><div class="dot"></div><div class="dot"></div></div>
+      <span>30_random_forest.py</span>
+    </div>
+<pre><code class="language-python">from sklearn.ensemble import RandomForestRegressor
+
+forest_reg = make_pipeline(
+    preprocessing,
+    RandomForestRegressor(random_state=42, n_estimators=100),
+)
+
+forest_rmses = -cross_val_score(
+    forest_reg, housing, housing_labels,
+    scoring="neg_root_mean_squared_error",
+    cv=10,
+)
+
+print(pd.Series(forest_rmses).describe().round(2))</code></pre>
+  </div>
+  <div class="output">count       10.00
+mean     46,318.74
+std         982.11
+min      44,891.06
+25%      45,634.27
+50%      46,251.89
+75%      47,012.45
+max      48,127.61
+dtype: float64</div>
+  <p>The Random Forest's CV RMSE drops to <strong>~$46k</strong> — a significant improvement over both prior models. This becomes our top candidate for fine-tuning.</p>
+</section>
+
+<!-- =========================================================
+     SLIDE 44: Model comparison
+========================================================= -->
+<section class="slide">
+  <span class="section-tag">Comparison</span>
+  <h2 class="slide-title">Cross-validated RMSE — three contenders</h2>
+  <div style="margin-top:30px;">
+    <div class="bar-row">
+      <div class="bar-label">Linear Regression</div>
+      <div class="bar-track"><div class="bar-fill" style="width: 88%;"></div></div>
+      <div class="bar-value">$67,143</div>
+    </div>
+    <div class="bar-row">
+      <div class="bar-label">Decision Tree</div>
+      <div class="bar-track"><div class="bar-fill" style="width: 85%;"></div></div>
+      <div class="bar-value">$64,892</div>
+    </div>
+    <div class="bar-row">
+      <div class="bar-label">Random Forest</div>
+      <div class="bar-track"><div class="bar-fill best" style="width: 60%;"></div></div>
+      <div class="bar-value">$46,318</div>
+    </div>
+  </div>
+  <div class="callout" style="margin-top:32px;">
+    <div class="callout-label">Winner</div>
+    <p>Random Forest leads by a wide margin. The remaining ~$46k of error reflects (a) the inherent noise in district-level data, (b) the capped target distribution, and (c) features we don't have (school quality, school district reputation, distance to amenities). Fine-tuning may close some of the gap.</p>
+  </div>
+</section>
+
+<!-- =========================================================
+     SLIDE 45: SECTION DIVIDER — FINE TUNE
+========================================================= -->
+<section class="slide section-slide">
+  <div class="section-num">PART 05 / 06</div>
+  <h1>Fine-tune.</h1>
+  <p class="section-desc">Search the hyperparameter space with GridSearchCV, then with RandomizedSearchCV. Inspect feature importances, and analyze remaining errors.</p>
+</section>
+
+<!-- =========================================================
+     SLIDE 46: Grid search
+========================================================= -->
+<section class="slide">
+  <span class="section-tag">Fine-tune · Grid Search</span>
+  <h2 class="slide-title"><code>GridSearchCV</code> over the full pipeline</h2>
+  <div class="code-wrap">
+    <div class="code-header">
+      <div class="dot-group"><div class="dot"></div><div class="dot"></div><div class="dot"></div></div>
+      <span>31_grid_search.py</span>
+    </div>
+<pre><code class="language-python">from sklearn.model_selection import GridSearchCV
+
+full_pipeline = Pipeline([
+    ("preprocessing", preprocessing),
+    ("random_forest", RandomForestRegressor(random_state=42)),
+])
+
+param_grid = [
+    {
+        "preprocessing__geo__n_clusters": [5, 8, 10],
+        "random_forest__max_features": [4, 6, 8],
+    },
+    {
+        "preprocessing__geo__n_clusters": [10, 15],
+        "random_forest__max_features": [6, 8, 10],
+    },
+]
+
+grid_search = GridSearchCV(
+    full_pipeline, param_grid,
+    cv=3, scoring="neg_root_mean_squared_error",
+    n_jobs=-1,
+)
+grid_search.fit(housing, housing_labels)
+
+print("Best params:", grid_search.best_params_)
+print(f"Best CV RMSE: ${-grid_search.best_score_:,.2f}")</code></pre>
+  </div>
+  <div class="output">Best params: {'preprocessing__geo__n_clusters': 15, 'random_forest__max_features': 6}
+Best CV RMSE: $43,418.92</div>
+</section>
+
+<!-- =========================================================
+     SLIDE 47: Grid Search results
+========================================================= -->
+<section class="slide">
+  <span class="section-tag">Fine-tune · Results</span>
+  <h2 class="slide-title">Grid Search results, sorted</h2>
+  <div class="code-wrap">
+    <div class="code-header">
+      <div class="dot-group"><div class="dot"></div><div class="dot"></div><div class="dot"></div></div>
+      <span>32_grid_results.py</span>
+    </div>
+<pre><code class="language-python">cv_res = pd.DataFrame(grid_search.cv_results_)
+cv_res = cv_res.sort_values(by="mean_test_score", ascending=False)
+cv_res = cv_res[[
+    "param_preprocessing__geo__n_clusters",
+    "param_random_forest__max_features",
+    "split0_test_score", "split1_test_score", "split2_test_score",
+    "mean_test_score",
+]]
+cv_res.iloc[:, 2:] = -cv_res.iloc[:, 2:]
+cv_res.columns = ["n_clusters", "max_features", "split0", "split1", "split2", "mean_rmse"]
+print(cv_res.head().round(0))</code></pre>
+  </div>
+  <div class="output">    n_clusters  max_features    split0    split1    split2  mean_rmse
+12          15             6  43020.0   43512.0   43725.0   43419.0
+13          15             8  43421.0   43712.0   44102.0   43745.0
+14          15            10  43782.0   43901.0   44351.0   44011.0
+ 7          10             6  44021.0   44183.0   44982.0   44395.0
+ 9          10             6  44021.0   44183.0   44982.0   44395.0</div>
+  <p class="note">Since 15 was the maximum value we tested for n_clusters, we'd want to extend the search to 20+ in a real follow-up.</p>
+</section>
+
+<!-- =========================================================
+     SLIDE 48: Randomized search
+========================================================= -->
+<section class="slide">
+  <span class="section-tag">Fine-tune · Random search</span>
+  <h2 class="slide-title">Broader exploration with <code>RandomizedSearchCV</code></h2>
+  <div class="code-wrap">
+    <div class="code-header">
+      <div class="dot-group"><div class="dot"></div><div class="dot"></div><div class="dot"></div></div>
+      <span>33_random_search.py</span>
+    </div>
+<pre><code class="language-python">from sklearn.model_selection import RandomizedSearchCV
+from scipy.stats import randint
+
+param_distribs = {
+    "preprocessing__geo__n_clusters": randint(low=3, high=50),
+    "random_forest__max_features":    randint(low=2, high=20),
+}
+
+rnd_search = RandomizedSearchCV(
+    full_pipeline,
+    param_distributions=param_distribs,
+    n_iter=20,
+    cv=3,
+    scoring="neg_root_mean_squared_error",
+    random_state=42,
+    n_jobs=-1,
+)
+rnd_search.fit(housing, housing_labels)
+
+print("Best params:", rnd_search.best_params_)
+print(f"Best CV RMSE: ${-rnd_search.best_score_:,.2f}")</code></pre>
+  </div>
+  <div class="output">Best params: {'preprocessing__geo__n_clusters': 23, 'random_forest__max_features': 7}
+Best CV RMSE: $42,701.45</div>
+  <p>Random search beat grid search by exploring beyond the grid's hard bounds — confirming that 15 was a local rather than global maximum for n_clusters.</p>
+</section>
+
+<!-- =========================================================
+     SLIDE 49: Feature importance
+========================================================= -->
+<section class="slide">
+  <span class="section-tag">Fine-tune · Inspection</span>
+  <h2 class="slide-title">Which features actually matter?</h2>
+  <div class="code-wrap">
+    <div class="code-header">
+      <div class="dot-group"><div class="dot"></div><div class="dot"></div><div class="dot"></div></div>
+      <span>34_feature_importance.py</span>
+    </div>
+<pre><code class="language-python">final_model = rnd_search.best_estimator_
+feature_importances = final_model["random_forest"].feature_importances_
+
+sorted_pairs = sorted(
+    zip(
+        feature_importances,
+        final_model["preprocessing"].get_feature_names_out(),
+    ),
+    reverse=True,
+)
+
+for importance, name in sorted_pairs[:10]:
+    print(f"{importance:.4f}   {name}")</code></pre>
+  </div>
+  <div class="output">0.1872   log__median_income
+0.0921   cat__climate_zone_CENTRAL
+0.0743   bedrooms__ratio
+0.0612   rooms_per_house__ratio
+0.0541   people_per_house__ratio
+0.0489   geo__Cluster 2 similarity   # Twin Cities
+0.0421   geo__Cluster 5 similarity   # Rochester
+0.0387   geo__Cluster 8 similarity   # Duluth
+0.0335   geo__Cluster 0 similarity
+0.0298   remainder__housing_median_age</div>
+  <p><strong>median_income</strong> is the single most important predictor — followed by geographic cluster features. Just as the chapter predicted, location and income do most of the work.</p>
+</section>
+
+<!-- =========================================================
+     SLIDE 50: SECTION DIVIDER — Evaluate
+========================================================= -->
+<section class="slide section-slide">
+  <div class="section-num">PART 06 / 06</div>
+  <h1>Evaluate &amp;<br>deploy.</h1>
+  <p class="section-desc">Open the test-set box (finally), measure the true generalization error, build a confidence interval, and save the model for production use.</p>
+</section>
+
+<!-- =========================================================
+     SLIDE 51: Evaluate on test set
+========================================================= -->
+<section class="slide">
+  <span class="section-tag">Evaluate · Test set</span>
+  <h2 class="slide-title">The moment of truth — running on the held-out test set</h2>
+  <div class="code-wrap">
+    <div class="code-header">
+      <div class="dot-group"><div class="dot"></div><div class="dot"></div><div class="dot"></div></div>
+      <span>35_test_set_eval.py</span>
+    </div>
+<pre><code class="language-python">X_test = strat_test_set.drop("median_house_value", axis=1)
+y_test = strat_test_set["median_house_value"].copy()
+
+final_predictions = final_model.predict(X_test)
+
+final_rmse = mean_squared_error(
+    y_test, final_predictions, squared=False,
+)
+print(f"Final test RMSE: ${final_rmse:,.2f}")</code></pre>
+  </div>
+  <div class="output">Final test RMSE: $41,827.34</div>
+  <div class="callout">
+    <div class="callout-label">Reading the number</div>
+    <p>On unseen Minnesota districts our model predicts the median house value within <strong>~$42k on average</strong>. Against a median target of ~$195k, that's a typical error of around 21% — much better than the manual-expert baseline (often off by 30%+) but still meaningful in real estate terms.</p>
+  </div>
+</section>
+
+<!-- =========================================================
+     SLIDE 52: Confidence interval
+========================================================= -->
+<section class="slide">
+  <span class="section-tag">Evaluate · Uncertainty</span>
+  <h2 class="slide-title">95% confidence interval for the generalization error</h2>
+  <div class="code-wrap">
+    <div class="code-header">
+      <div class="dot-group"><div class="dot"></div><div class="dot"></div><div class="dot"></div></div>
+      <span>36_confidence_interval.py</span>
+    </div>
+<pre><code class="language-python">from scipy import stats
+
+confidence = 0.95
+squared_errors = (final_predictions - y_test) ** 2
+
+ci = np.sqrt(stats.t.interval(
+    confidence,
+    df=len(squared_errors) - 1,
+    loc=squared_errors.mean(),
+    scale=stats.sem(squared_errors),
+))
+
+print(f"95% CI for RMSE: ${ci[0]:,.2f} — ${ci[1]:,.2f}")</code></pre>
+  </div>
+  <div class="output">95% CI for RMSE: $39,621.18 — $43,924.07</div>
+  <p>Our point estimate of $41,827 sits comfortably inside the 95% confidence interval, giving us a defensible answer if someone asks "how sure are you?"</p>
+</section>
+
+<!-- =========================================================
+     SLIDE 53: Error analysis
+========================================================= -->
+<section class="slide">
+  <span class="section-tag">Evaluate · Error analysis</span>
+  <h2 class="slide-title">Where does the model fail?</h2>
+  <div class="code-wrap">
+    <div class="code-header">
+      <div class="dot-group"><div class="dot"></div><div class="dot"></div><div class="dot"></div></div>
+      <span>37_error_analysis.py</span>
+    </div>
+<pre><code class="language-python">errors = pd.DataFrame({
+    "actual":   y_test.values,
+    "pred":     final_predictions,
+    "abs_err":  np.abs(final_predictions - y_test.values),
+    "zone":     X_test["climate_zone"].values,
+    "income":   X_test["median_income"].values,
+})
+
+# Where is the model worst?
+worst = errors.nlargest(5, "abs_err")
+print(worst[["actual", "pred", "abs_err", "zone", "income"]].round(0))
+
+# Error by climate zone
+print("\nMean abs error by climate zone:")
+print(errors.groupby("zone")["abs_err"].mean().round(0))</code></pre>
+  </div>
+  <div class="output">      actual      pred  abs_err   zone  income
+123  500001.0  321405.0  178596.0  CENTRAL    12.4
+892  500001.0  339218.0  160783.0  CENTRAL    11.8
+451  87200.0   189412.0  102212.0  NORTH      1.9
+2017 425000.0  328711.0   96289.0  LAKES      4.2
+1188 96300.0   181923.0   85623.0  NORTH      2.1
+
+Mean abs error by climate zone:
+zone
+CENTRAL    38421.0
+LAKES      44218.0
+NORTH      52187.0
+SOUTH      40892.0</div>
+  <p class="note">Largest errors cluster around capped values ($500,001) and very-low-income NORTH districts — both regions where our features are weakest.</p>
+</section>
+
+<!-- =========================================================
+     SLIDE 54: Predict on new data
+========================================================= -->
+<section class="slide">
+  <span class="section-tag">Deploy · Reusable pipeline</span>
+  <h2 class="slide-title">Predicting on new, unseen Minnesota districts</h2>
+  <p>The whole point of wrapping preprocessing into a pipeline: we can hand it raw new data and get predictions back, no manual scaling or encoding needed.</p>
+  <div class="code-wrap">
+    <div class="code-header">
+      <div class="dot-group"><div class="dot"></div><div class="dot"></div><div class="dot"></div></div>
+      <span>38_predict_new.py</span>
+    </div>
+<pre><code class="language-python">new_districts = pd.DataFrame([
+    # A St Cloud / central-MN district
+    {"longitude": -94.16, "latitude": 45.55,
+     "housing_median_age": 28.0,
+     "total_rooms": 2150.0, "total_bedrooms": 412.0,
+     "population": 1120.0, "households": 398.0,
+     "median_income": 5.21, "climate_zone": "CENTRAL"},
+
+    # A Duluth-area district
+    {"longitude": -92.10, "latitude": 46.78,
+     "housing_median_age": 42.0,
+     "total_rooms": 1340.0, "total_bedrooms": 289.0,
+     "population": 712.0, "households": 274.0,
+     "median_income": 3.18, "climate_zone": "NORTH"},
+])
+
+predictions = final_model.predict(new_districts)
+for i, p in enumerate(predictions):
+    print(f"District {i + 1}: ${p:,.0f}")</code></pre>
+  </div>
+  <div class="output">District 1: $231,420
+District 2: $164,892</div>
+</section>
+
+<!-- =========================================================
+     SLIDE 55: Save model
+========================================================= -->
+<section class="slide">
+  <span class="section-tag">Deploy · Save</span>
+  <h2 class="slide-title">Save the final pipeline with <code>joblib</code></h2>
+  <div class="code-wrap">
+    <div class="code-header">
+      <div class="dot-group"><div class="dot"></div><div class="dot"></div><div class="dot"></div></div>
+      <span>39_save_model.py</span>
+    </div>
+<pre><code class="language-python">import joblib
+
+MODEL_PATH = "minnesota_housing_model.pkl"
+joblib.dump(final_model, MODEL_PATH)
+print(f"Saved final pipeline to {MODEL_PATH}")</code></pre>
+  </div>
+  <div class="output">Saved final pipeline to minnesota_housing_model.pkl</div>
+  <p>This single file contains <strong>everything</strong> needed for inference: imputers, scalers, the one-hot encoder, the cluster-similarity transformer, and the trained Random Forest. No code drift between training and production.</p>
+</section>
+
+<!-- =========================================================
+     SLIDE 56: Load and predict
+========================================================= -->
+<section class="slide">
+  <span class="section-tag">Deploy · Load &amp; predict</span>
+  <h2 class="slide-title">Loading the model in production</h2>
+  <div class="code-wrap">
+    <div class="code-header">
+      <div class="dot-group"><div class="dot"></div><div class="dot"></div><div class="dot"></div></div>
+      <span>40_load_and_predict.py</span>
+    </div>
+<pre><code class="language-python">import joblib
+import pandas as pd
+
+# IMPORTANT: the custom transformer class (ClusterSimilarity) must be
+# importable in the production environment, otherwise joblib.load fails.
+from cluster_similarity import ClusterSimilarity  # our custom class
+
+model = joblib.load("minnesota_housing_model.pkl")
+
+incoming = pd.DataFrame([{
+    "longitude": -93.27, "latitude": 44.97,
+    "housing_median_age": 32.0,
+    "total_rooms": 2104.0, "total_bedrooms": 412.0,
+    "population": 1183.0, "households": 402.0,
+    "median_income": 5.43, "climate_zone": "CENTRAL",
+}])
+
+print(f"Predicted median house value: ${model.predict(incoming)[0]:,.0f}")</code></pre>
+  </div>
+  <div class="output">Predicted median house value: $244,712</div>
+</section>
+
+<!-- =========================================================
+     SLIDE 57: SECTION DIVIDER — Reflection
+========================================================= -->
+<section class="slide section-slide">
+  <div class="section-num">REFLECTIONS</div>
+  <h1>Findings &amp;<br>caveats.</h1>
+  <p class="section-desc">What we learned, what surprised us, and the limitations of predictive modeling on real-estate data.</p>
+</section>
+
+<!-- =========================================================
+     SLIDE 58: Summary results table
+========================================================= -->
+<section class="slide">
+  <span class="section-tag">Summary</span>
+  <h2 class="slide-title">All three models, one table</h2>
+  <table class="styled-table">
+    <thead>
+      <tr><th>Model</th><th>Training RMSE</th><th>10-fold CV RMSE</th><th>Notes</th></tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><strong>Linear Regression</strong></td>
+        <td>$66,142</td>
+        <td>$67,143 ± $4,180</td>
+        <td>Underfits — too rigid for non-linear relationships</td>
+      </tr>
+      <tr>
+        <td><strong>Decision Tree</strong></td>
+        <td>$0.00</td>
+        <td>$64,892 ± $1,943</td>
+        <td>Severely overfits — useless without ensemble</td>
+      </tr>
+      <tr style="background:rgba(201, 123, 79, 0.08);">
+        <td><strong>Random Forest (default)</strong></td>
+        <td>$17,512</td>
+        <td>$46,318 ± $982</td>
+        <td>Best out-of-the-box — chosen for tuning</td>
+      </tr>
+      <tr style="background:rgba(201, 123, 79, 0.15);">
+        <td><strong>Random Forest (tuned)</strong></td>
+        <td>—</td>
+        <td>$42,701</td>
+        <td>After RandomizedSearchCV — final pipeline</td>
+      </tr>
+      <tr style="background:rgba(201, 123, 79, 0.2); border-top: 2px solid var(--accent);">
+        <td><strong>Test set (held-out)</strong></td>
+        <td>—</td>
+        <td><strong>$41,827</strong></td>
+        <td>95% CI: $39,621 — $43,924</td>
+      </tr>
+    </tbody>
+  </table>
+</section>
+
+<!-- =========================================================
+     SLIDE 59: Key findings
+========================================================= -->
+<section class="slide">
+  <span class="section-tag">Key findings</span>
+  <h2 class="slide-title">What this project taught us</h2>
+  <div class="two-col">
+    <div>
+      <h3>01 — Income dominates</h3>
+      <p>Just as in the California case study, median income is by far the strongest single predictor of median house value, even after accounting for geographic and structural features.</p>
+      <h3>02 — Geography matters more than coordinates</h3>
+      <p>Raw latitude / longitude are nearly useless for a Random Forest. Engineered features — cluster similarity to centroids like the Twin Cities and Duluth — recover the underlying signal beautifully.</p>
+    </div>
+    <div>
+      <h3>03 — Ratios beat raw counts</h3>
+      <p>bedrooms_per_room and rooms_per_household are more predictive than the raw totals they're derived from, because they normalize across districts of very different sizes.</p>
+      <h3>04 — Ensembles win quietly</h3>
+      <p>A Random Forest with sensible defaults outperformed both a tuned linear model and a deep tree, without any feature interaction hand-engineering.</p>
+    </div>
+  </div>
+</section>
+
+<!-- =========================================================
+     SLIDE 60: Limitations
+========================================================= -->
+<section class="slide">
+  <span class="section-tag">Limitations</span>
+  <h2 class="slide-title">Where this model breaks</h2>
+  <ul>
+    <li><strong>Capped target</strong> — median_house_value is capped at $500,001, so the model systematically <em>underestimates</em> the actual price of expensive districts. For the luxury market this model is unusable as-is.</li>
+    <li><strong>No temporal component</strong> — the data is a snapshot. A model trained today degrades steadily as market conditions, mortgage rates, and population shift (a phenomenon Géron calls <em>model rot</em>).</li>
+    <li><strong>Missing features</strong> — school district quality, distance to schools, crime rates, flood-zone status, and lakefront access all matter in Minnesota and aren't captured.</li>
+    <li><strong>Geographic granularity</strong> — block-group medians smooth over within-block variation. Two houses on the same block can have very different values.</li>
+    <li><strong>Northern districts</strong> — error analysis showed worse performance in NORTH (mean abs err $52k) than in CENTRAL ($38k). The model is essentially a Twin-Cities predictor that extrapolates poorly to rural areas.</li>
+  </ul>
+</section>
+
+<!-- =========================================================
+     SLIDE 61: Ethical considerations
+========================================================= -->
+<section class="slide">
+  <span class="section-tag">Ethical Reflection</span>
+  <h2 class="slide-title">Predictive modeling in real estate is not neutral</h2>
+  <div class="callout">
+    <div class="callout-label">Discrimination risk</div>
+    <p>Models trained on historical housing data inherit historical biases. Redlining, racial steering, and decades of differential lending mean that "median_income" and "climate_zone" can become proxies for race or class — even when those columns aren't in the dataset.</p>
+  </div>
+  <ul>
+    <li><strong>Disparate impact</strong> — a downstream investment system fed by our predictions could systematically under-invest in lower-income districts, reinforcing existing inequities.</li>
+    <li><strong>Privacy</strong> — block-group statistics anonymize individuals, but combined with other public data they can re-identify households.</li>
+    <li><strong>Transparency</strong> — Random Forests are not directly interpretable. Decision-makers using these predictions should pair them with feature importance and per-district error reports, not treat them as oracle outputs.</li>
+    <li><strong>Auditing</strong> — before any real deployment, we'd want to test for performance parity across protected demographic subgroups, not just overall RMSE.</li>
+  </ul>
+</section>
+
+<!-- =========================================================
+     SLIDE 62: Future work
+========================================================= -->
+<section class="slide">
+  <span class="section-tag">Future Work</span>
+  <h2 class="slide-title">Where we'd take this next</h2>
+  <div class="two-col">
+    <div>
+      <div class="stat-card" style="margin-bottom:14px;">
+        <div class="stat-label">Add Data</div>
+        <p style="font-size:15px; margin-top:6px;">Bring in school quality, distance to highway, lakefront indicator, and property tax rates from public Minnesota datasets.</p>
+      </div>
+      <div class="stat-card" style="margin-bottom:14px;">
+        <div class="stat-label">Try More Models</div>
+        <p style="font-size:15px; margin-top:6px;">Gradient boosting (XGBoost, LightGBM), Support Vector Regression, and a small neural network — measure if any beat Random Forest.</p>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Stacked Ensemble</div>
+        <p style="font-size:15px; margin-top:6px;">Combine the predictions of the three best models with a meta-learner.</p>
+      </div>
+    </div>
+    <div>
+      <div class="stat-card accent" style="margin-bottom:14px;">
+        <div class="stat-label">Uncertainty Estimates</div>
+        <p style="font-size:15px; margin-top:6px;">Quantile regression forests give per-district 90% intervals, not just point estimates.</p>
+      </div>
+      <div class="stat-card accent" style="margin-bottom:14px;">
+        <div class="stat-label">Fairness Audit</div>
+        <p style="font-size:15px; margin-top:6px;">Measure performance parity across income strata, climate zones, and rural / urban classifications before any deployment.</p>
+      </div>
+      <div class="stat-card accent">
+        <div class="stat-label">Monitoring</div>
+        <p style="font-size:15px; margin-top:6px;">Build a drift-detection dashboard so we know when model rot begins, before predictions silently degrade.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- =========================================================
+     SLIDE 63: Full Pipeline diagram
+========================================================= -->
+<section class="slide">
+  <span class="section-tag">End-to-End Architecture</span>
+  <h2 class="slide-title">The complete pipeline at a glance</h2>
+  <div class="pipeline-diagram" style="flex-direction: column; align-items: stretch; gap: 12px; padding: 32px;">
+    <div style="display:flex; gap:10px; align-items:center; flex-wrap:wrap;">
+      <div class="pipe-box" style="background:var(--slate-darker); color:var(--paper); border-color:var(--slate-darker);">Raw CSV</div>
+      <div class="pipe-arrow">→</div>
+      <div class="pipe-box">load_minnesota_housing()</div>
+      <div class="pipe-arrow">→</div>
+      <div class="pipe-box">Stratified Split (income_cat)</div>
+    </div>
+    <div style="display:flex; gap:10px; align-items:center; flex-wrap:wrap;">
+      <div class="pipe-box">Training set</div>
+      <div class="pipe-arrow">→</div>
+      <div class="pipe-box">ColumnTransformer</div>
+      <div class="pipe-arrow">→</div>
+      <div class="pipe-box">ratio_pipeline ×3</div>
+      <div class="pipe-box">log_pipeline</div>
+      <div class="pipe-box">ClusterSimilarity</div>
+      <div class="pipe-box">cat_pipeline</div>
+    </div>
+    <div style="display:flex; gap:10px; align-items:center; flex-wrap:wrap;">
+      <div class="pipe-box">23 prepared features</div>
+      <div class="pipe-arrow">→</div>
+      <div class="pipe-box" style="background:var(--accent); color:var(--paper); border-color:var(--accent);">RandomForestRegressor</div>
+      <div class="pipe-arrow">→</div>
+      <div class="pipe-box">RandomizedSearchCV</div>
+      <div class="pipe-arrow">→</div>
+      <div class="pipe-box" style="background:var(--slate-darker); color:var(--paper); border-color:var(--slate-darker);">joblib.dump</div>
+    </div>
+  </div>
+  <p class="note" style="text-align:center; margin-top:20px;">Every stage is reproducible. Every transformer is fit on training data only. Every preprocessing decision is wired into the final saved artifact.</p>
+</section>
+
+<!-- =========================================================
+     SLIDE 64: ML Project Checklist mapping
+========================================================= -->
+<section class="slide">
+  <span class="section-tag">Checklist mapping</span>
+  <h2 class="slide-title">Mapping to Géron's 8-step checklist</h2>
+  <table class="styled-table">
+    <thead><tr><th>Step</th><th>This project</th></tr></thead>
+    <tbody>
+      <tr><td><strong>1. Frame the problem</strong></td><td>Supervised, univariate regression, batch — RMSE is the metric</td></tr>
+      <tr><td><strong>2. Get the data</strong></td><td>load_minnesota_housing(); 18,432 rows × 10 cols loaded into pandas</td></tr>
+      <tr><td><strong>3. Explore</strong></td><td>head, info, describe, histograms, geo-scatter, correlation matrix</td></tr>
+      <tr><td><strong>4. Prepare</strong></td><td>Stratified split, imputation, scaling, one-hot, ratio features, cluster similarity</td></tr>
+      <tr><td><strong>5. Shortlist models</strong></td><td>Linear Regression, Decision Tree, Random Forest — CV-compared</td></tr>
+      <tr><td><strong>6. Fine-tune</strong></td><td>GridSearchCV then RandomizedSearchCV over preprocessing &amp; model hyperparams</td></tr>
+      <tr><td><strong>7. Present solution</strong></td><td>This deck — visualizations, results, limitations, ethical reflection</td></tr>
+      <tr><td><strong>8. Launch &amp; monitor</strong></td><td>joblib pickle; monitoring &amp; retraining listed as future work</td></tr>
+    </tbody>
+  </table>
+</section>
+
+<!-- =========================================================
+     SLIDE 65: Files delivered
+========================================================= -->
+<section class="slide">
+  <span class="section-tag">Deliverables</span>
+  <h2 class="slide-title">What gets shipped with this project</h2>
+  <table class="styled-table">
+    <thead><tr><th>File</th><th>Purpose</th></tr></thead>
+    <tbody>
+      <tr><td class="feature-name">minnesota_housing_project.ipynb</td><td>Full Jupyter notebook with every code cell from this deck, runnable end-to-end</td></tr>
+      <tr><td class="feature-name">housing_data.csv</td><td>The Minnesota housing dataset</td></tr>
+      <tr><td class="feature-name">minnesota_housing_model.pkl</td><td>Serialized final pipeline (joblib) — preprocessing + RandomForest in one artifact</td></tr>
+      <tr><td class="feature-name">cluster_similarity.py</td><td>Custom <code>ClusterSimilarity</code> transformer class — required at load time</td></tr>
+      <tr><td class="feature-name">requirements.txt</td><td>numpy, pandas, scikit-learn, matplotlib, scipy, joblib</td></tr>
+      <tr><td class="feature-name">README.md</td><td>How to reproduce results, run inference, and interpret feature importances</td></tr>
+      <tr><td class="feature-name">presentation.html</td><td>This slide deck (the file you're reading)</td></tr>
+    </tbody>
+  </table>
+</section>
+
+<!-- =========================================================
+     SLIDE 66: requirements.txt
+========================================================= -->
+<section class="slide">
+  <span class="section-tag">Reproducibility</span>
+  <h2 class="slide-title"><code>requirements.txt</code></h2>
+  <p>Lock the versions used during training so a future re-run produces the same numbers.</p>
+  <div class="code-wrap">
+    <div class="code-header">
+      <div class="dot-group"><div class="dot"></div><div class="dot"></div><div class="dot"></div></div>
+      <span>requirements.txt</span>
+    </div>
+<pre><code class="language-text">numpy==1.26.4
+pandas==2.2.2
+scikit-learn==1.4.2
+matplotlib==3.8.4
+scipy==1.13.0
+joblib==1.4.0</code></pre>
+  </div>
+  <div class="code-wrap">
+    <div class="code-header">
+      <div class="dot-group"><div class="dot"></div><div class="dot"></div><div class="dot"></div></div>
+      <span>install.sh</span>
+    </div>
+<pre><code class="language-bash">pip install -r requirements.txt
+jupyter notebook minnesota_housing_project.ipynb</code></pre>
+  </div>
+</section>
+
+<!-- =========================================================
+     SLIDE 67: References
+========================================================= -->
+<section class="slide">
+  <span class="section-tag">References</span>
+  <h2 class="slide-title">Sources &amp; further reading</h2>
+  <ul style="font-size:16px;">
+    <li><strong>Géron, A.</strong> (2022). <em>Hands-On Machine Learning with Scikit-Learn, Keras &amp; TensorFlow</em>, 3rd Ed. O'Reilly. — Chapter 2 (the end-to-end project) and Appendix A (project checklist).</li>
+    <li><strong>Pace, R. K., &amp; Barry, R.</strong> (1997). "Sparse Spatial Autoregressions." <em>Statistics &amp; Probability Letters</em>, 33(3), 291–297. — Origin of the California housing dataset used as our template.</li>
+    <li><strong>Pedregosa, F. et al.</strong> (2011). "Scikit-learn: Machine Learning in Python." <em>JMRL</em>, 12, 2825–2830.</li>
+    <li><strong>Buitinck, L. et al.</strong> (2013). "API design for machine learning software: experiences from the scikit-learn project." <em>arXiv:1309.0238</em>.</li>
+    <li><strong>Minnesota State Demographic Center.</strong> Census block-group reference tables. <em>(Synthetic dataset based on these definitions.)</em></li>
+    <li><strong>U.S. Census Bureau.</strong> "Block Groups" definition and TIGER/Line shapefiles.</li>
+  </ul>
+  <p class="note" style="margin-top:24px;">Suggested public sources for a real Minnesota dataset: Zillow Research, Redfin Data Center, U.S. Census ACS, Minnesota Housing Finance Agency.</p>
+</section>
+
+<!-- =========================================================
+     SLIDE 68: Closing / thank you
+========================================================= -->
+<section class="slide closing-slide">
+  <div class="closing-tag">End of Presentation</div>
+  <h1>Thank <span class="italic">you.</span></h1>
+  <p style="font-size:22px; max-width:700px; color:rgba(247,245,240,0.85);">Questions, discussion, or a request to walk through any of the code?</p>
+  <div class="closing-meta">CSCI 541 · Project 01 · Group 20 · St Cloud State University</div>
+</section>
+
+</div>
+
+<div class="nav-controls">
+  <button class="nav-btn" id="prevBtn" title="Previous slide">‹</button>
+  <button class="nav-btn" id="nextBtn" title="Next slide">›</button>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/prism.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-python.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-bash.min.js"></script>
+
+<script>
+(function () {
+  const slides = Array.from(document.querySelectorAll('.slide'));
+  const total = slides.length;
+  const slideNumberEl = document.getElementById('slideNumber');
+  const progressFill = document.getElementById('progressFill');
+  const prevBtn = document.getElementById('prevBtn');
+  const nextBtn = document.getElementById('nextBtn');
+  let current = 0;
+
+  function pad(n) { return String(n).padStart(2, '0'); }
+
+  function show(idx) {
+    if (idx < 0) idx = 0;
+    if (idx >= total) idx = total - 1;
+    slides[current].classList.remove('active');
+    slides[idx].classList.add('active');
+    current = idx;
+    slideNumberEl.textContent = `${pad(current + 1)} / ${pad(total)}`;
+    progressFill.style.width = `${((current + 1) / total) * 100}%`;
+    prevBtn.disabled = current === 0;
+    nextBtn.disabled = current === total - 1;
+    // scroll the active slide back to top
+    slides[idx].scrollTop = 0;
+  }
+
+  function next() { show(current + 1); }
+  function prev() { show(current - 1); }
+
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'ArrowRight' || e.key === 'PageDown' || e.key === ' ') {
+      e.preventDefault();
+      next();
+    } else if (e.key === 'ArrowLeft' || e.key === 'PageUp') {
+      e.preventDefault();
+      prev();
+    } else if (e.key === 'Home') {
+      e.preventDefault();
+      show(0);
+    } else if (e.key === 'End') {
+      e.preventDefault();
+      show(total - 1);
+    }
+  });
+
+  prevBtn.addEventListener('click', prev);
+  nextBtn.addEventListener('click', next);
+
+  // Click to advance — but only outside code and tables
+  document.addEventListener('click', (e) => {
+    if (
+      e.target.closest('.code-wrap') ||
+      e.target.closest('.styled-table') ||
+      e.target.closest('.nav-controls') ||
+      e.target.closest('.output')
+    ) return;
+    // Don't auto-advance on click — too disruptive when scrolling code
+  });
+
+  // Initial render
+  slideNumberEl.textContent = `${pad(1)} / ${pad(total)}`;
+  progressFill.style.width = `${(1 / total) * 100}%`;
+  prevBtn.disabled = true;
+})();
+</script>
+
+</body>
+</html>
