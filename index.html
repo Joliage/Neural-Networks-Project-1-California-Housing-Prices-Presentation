@@ -764,12 +764,32 @@ ul li::before {
   .section-slide h1 { font-size: 64px; }
   .closing-slide h1 { font-size: 86px; }
 }
+
+/* ============== INTERACTIVE RUNNABLE CELLS (Pyodide) ============== */
+.run-cell{background:#1c1726;border-radius:6px;overflow:hidden;margin:14px 0;box-shadow:0 4px 18px rgba(0,0,0,.18);border:1px solid rgba(255,255,255,.07);}
+.run-cell .run-bar{display:flex;align-items:center;justify-content:space-between;padding:9px 14px;background:rgba(0,0,0,.30);border-bottom:1px solid rgba(255,255,255,.08);font-family:'JetBrains Mono',monospace;font-size:11px;letter-spacing:.08em;color:#d9d2e6;}
+.run-cell .run-bar .run-file{display:flex;align-items:center;gap:8px;}
+.run-cell .run-bar .run-file .dot-group{display:flex;gap:6px;}
+.run-cell .run-bar .run-file .dot{width:10px;height:10px;border-radius:50%;}
+.run-cell .run-bar .run-file .dot:nth-child(1){background:#3FE0B8;}
+.run-cell .run-bar .run-file .dot:nth-child(2){background:#E0B33F;}
+.run-cell .run-bar .run-file .dot:nth-child(3){background:#E0563F;}
+.run-btn{font-family:'JetBrains Mono',monospace;font-size:11px;font-weight:600;letter-spacing:.1em;background:#2EBE9A;color:#08120e;border:none;border-radius:4px;padding:6px 16px;cursor:pointer;transition:background .15s,opacity .15s;text-transform:uppercase;}
+.run-btn:hover{background:#3FE0B8;}
+.run-btn:disabled{opacity:.45;cursor:progress;}
+.run-code{width:100%;box-sizing:border-box;background:#1c1726;color:#ECE7F3;border:none;outline:none;resize:vertical;font-family:'JetBrains Mono',monospace;font-size:12.5px;line-height:1.55;padding:14px 18px;tab-size:4;caret-color:#3FE0B8;display:block;}
+.run-code:focus{background:#221c30;}
+.run-out{border-top:1px solid rgba(255,255,255,.08);background:#14101c;padding:12px 16px;font-family:'JetBrains Mono',monospace;font-size:12px;line-height:1.5;color:#B9F0E0;max-height:300px;overflow:auto;white-space:pre-wrap;}
+.run-out.run-error{color:#FF9B8A;}
+.run-out .run-status{color:#9a8fb0;font-style:italic;}
+.run-hint{font-family:'JetBrains Mono',monospace;font-size:10.5px;color:#74708a;margin-top:8px;letter-spacing:.04em;}
+.run-hint b{color:#1a8f72;font-weight:600;}
 </style>
 </head>
 <body>
 
 <div class="progress"><div class="progress-fill" id="progressFill"></div></div>
-<div class="slide-number" id="slideNumber">01 / 68</div>
+<div class="slide-number" id="slideNumber">01 / 69</div>
 <div class="kbd-hint">USE <span class="kbd">←</span> <span class="kbd">→</span> TO NAVIGATE</div>
 
 <div class="deck" id="deck">
@@ -1977,6 +1997,53 @@ dtype: float64</div>
 </section>
 
 <!-- =========================================================
+     SLIDE 44b: LIVE RUNNABLE DEMO
+========================================================= -->
+<section class="slide">
+  <span class="section-tag">Live Demo &middot; Run it yourself</span>
+  <h2 class="slide-title">Train all three models — live in the browser</h2>
+  <p style="margin-bottom:8px;">Real <code class="inline">scikit-learn</code> running here via Pyodide. Synthetic Minnesota-style data is generated inline so it runs anywhere. Press Run (first run loads the runtime, ~20–40s).</p>
+  <div class="run-cell" data-lang="python">
+    <div class="run-bar">
+      <div class="run-file">
+        <div class="dot-group"><div class="dot"></div><div class="dot"></div><div class="dot"></div></div>
+        <span>live &middot; scikit-learn</span>
+      </div>
+      <button class="run-btn">&#9658; Run</button>
+    </div>
+    <textarea class="run-code" spellcheck="false">import numpy as np
+from sklearn.linear_model import LinearRegression
+from sklearn.tree import DecisionTreeRegressor
+from sklearn.ensemble import RandomForestRegressor
+from sklearn.model_selection import cross_val_score
+
+# Synthetic Minnesota-style housing data (stands in for the real CSV)
+rng = np.random.default_rng(42)
+n = 1500
+median_income = rng.uniform(1, 12, n)
+house_age     = rng.uniform(1, 50, n)
+rooms         = rng.uniform(2, 12, n)
+# Price depends non-linearly on income + noise, capped at 500k
+price = (median_income * 38000 + rooms * 9000 - house_age * 800
+         + rng.normal(0, 35000, n))
+price = np.clip(price, 50000, 500001)
+X = np.column_stack([median_income, house_age, rooms])
+y = price
+
+for name, model in [
+    ("Linear Regression", LinearRegression()),
+    ("Decision Tree    ", DecisionTreeRegressor(random_state=42)),
+    ("Random Forest    ", RandomForestRegressor(n_estimators=60, random_state=42)),
+]:
+    rmse = -cross_val_score(model, X, y, cv=5,
+                            scoring="neg_root_mean_squared_error").mean()
+    print(f"{name} — 5-fold CV RMSE: ${rmse:,.0f}")</textarea>
+    <div class="run-out" hidden></div>
+  </div>
+  <p class="run-hint">Edit anything — try <b>n_estimators=200</b> or add a feature — then Run again to see the RMSE move.</p>
+</section>
+
+<!-- =========================================================
      SLIDE 45: SECTION DIVIDER — FINE TUNE
 ========================================================= -->
 <section class="slide section-slide">
@@ -2623,6 +2690,50 @@ jupyter notebook minnesota_housing_project.ipynb</code></pre>
   <button class="nav-btn" id="nextBtn" title="Next slide">›</button>
 </div>
 
+<!-- ============ LIVE PYTHON RUNTIME (Pyodide + numpy/pandas/scikit-learn) ============ -->
+<script src="https://cdn.jsdelivr.net/pyodide/v0.26.4/full/pyodide.js"></script>
+<script>
+(function(){
+  let pyReady=null;
+  async function getPy(){
+    if(pyReady) return pyReady;
+    pyReady=(async()=>{
+      const py=await loadPyodide();
+      await py.loadPackage(["numpy","pandas","scikit-learn"]);
+      return py;
+    })();
+    return pyReady;
+  }
+  async function runCell(cell){
+    const code=cell.querySelector('.run-code').value;
+    const out=cell.querySelector('.run-out');
+    const btn=cell.querySelector('.run-btn');
+    out.hidden=false; out.classList.remove('run-error');
+    out.innerHTML='<span class="run-status">Loading Python + scikit-learn\u2026 the first run downloads the runtime (~20\u201340s); after that it is instant.</span>';
+    btn.disabled=true;
+    try{
+      const py=await getPy();
+      let cap="";
+      py.setStdout({batched:s=>{cap+=s;}});
+      py.setStderr({batched:s=>{cap+=s;}});
+      await py.runPythonAsync(code);
+      out.textContent = cap.trim() || "\u2713 Ran successfully (no printed output).";
+    }catch(e){
+      out.classList.add('run-error');
+      out.textContent="\u2717 "+(e.message||e);
+    }finally{ btn.disabled=false; }
+  }
+  function autosize(ta){ta.style.height='auto';ta.style.height=Math.min(ta.scrollHeight+2,470)+'px';}
+  document.addEventListener('DOMContentLoaded',()=>{
+    document.querySelectorAll('.run-cell').forEach(cell=>{
+      const ta=cell.querySelector('.run-code');
+      autosize(ta); ta.addEventListener('input',()=>autosize(ta));
+      ta.addEventListener('keydown',e=>{if((e.ctrlKey||e.metaKey)&&e.key==='Enter'){e.preventDefault();runCell(cell);}});
+      cell.querySelector('.run-btn').addEventListener('click',()=>runCell(cell));
+    });
+  });
+})();
+</script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/prism.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-python.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-bash.min.js"></script>
